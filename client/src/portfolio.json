@@ -296,16 +296,22 @@
   ],
   "certifications": [
     {
-      "title": "Full-Stack Web Engineering & REST API Design",
-      "issuer": "Academic & Independent Practice",
-      "date": "2024",
-      "detail": "Python (Flask), React, JavaScript (ES6+), responsive UI architecture, and modern deployment workflows."
+      "title": "Intermediate SQL",
+      "issuer": "DataCamp",
+      "date": "Jun 2026",
+      "credential_id": "0fc79f6256bdcf2e1b4351c51c892a9e669bc41",
+      "credential_url": "https://www.datacamp.com/statement-of-accomplishment/course/0fc79f6256bdcf2e1b4351c51c892a9e669bc41",
+      "skills": ["SQL"],
+      "detail": "DataCamp Statement of Accomplishment — SQL querying, filtering, aggregations, and relational analysis."
     },
     {
-      "title": "Relational Database Design & SQL Systems",
-      "issuer": "National University — CS Curriculum",
-      "date": "2023",
-      "detail": "PostgreSQL, MariaDB, SQLite schema normalization, indexing, and ACID transaction management."
+      "title": "Introduction to Programming Using Python",
+      "issuer": "DataCamp",
+      "date": "Jun 2026",
+      "credential_id": "03e7b22a41f32abc25b5203bf2e58d515b8b0326",
+      "credential_url": "https://www.datacamp.com/statement-of-accomplishment/course/03e7b22a41f32abc25b5203bf2e58d515b8b0326",
+      "skills": ["Python (Programming Language)"],
+      "detail": "DataCamp Statement of Accomplishment — Python programming fundamentals, control flow, and data structures."
     }
   ],
   "resume": {

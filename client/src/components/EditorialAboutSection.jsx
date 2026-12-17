@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useId } from "react";
+import WorkIndexCodeFolio from "./WorkIndexCodeFolio";
 
 const EDITORIAL_TABS = [
   {
@@ -298,34 +299,9 @@ function EditorialSheet({ pageId, portfolio, liveRepoMap, onSelectPage, isClone 
         {/* PAGE 02: MY PERSONAL WORKS */}
         {pageId === "works" && (
           <>
-            {/* Illustrated Folio Cover (Terracotta #923D32) */}
+            {/* Interactive Java Code-Editor Folio Cover ("Work index" Pop-Out) */}
             <div className="w-full lg:w-[40%] xl:w-[42%] lg:max-w-[580px] lg:shrink-0 flex flex-col gap-[10px]">
-              <div className="w-full h-[360px] sm:h-[460px] lg:h-[58vh] lg:min-h-[460px] lg:max-h-[620px] bg-[#923D32] p-[26px] pb-[24px] flex flex-col justify-between text-[#F5F2EC]">
-                <div className="flex flex-col gap-[12px]">
-                  <div className="flex items-center justify-between font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.07em] uppercase">
-                    <span>THE PERSONAL EDITION</span>
-                    <span>NO. 02</span>
-                  </div>
-                  <div className="w-full h-px bg-[#B87668]" />
-                </div>
-
-                <div className="flex flex-col select-none">
-                  <span className="font-editorial font-black text-[120px] sm:text-[160px] lg:text-[184px] leading-[0.85] tracking-[-0.08em]">
-                    02
-                  </span>
-                  <span className="font-editorial font-black text-[34px] sm:text-[42px] lg:text-[48px] leading-[1.15] tracking-[-0.04em] mt-2">
-                    Work index
-                  </span>
-                </div>
-
-                <div className="flex flex-col gap-[12px]">
-                  <div className="w-full h-px bg-[#B87668]" />
-                  <div className="flex items-center justify-between font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.06em] uppercase">
-                    <span>INDEPENDENT PORTFOLIO</span>
-                    <span>VOL. 01</span>
-                  </div>
-                </div>
-              </div>
+              <WorkIndexCodeFolio isClone={isClone} />
               <div className="flex items-center justify-between gap-2">
                 <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
                   FIG. 02  /  PROJECT ARCHIVE
@@ -671,21 +647,56 @@ function EditorialSheet({ pageId, portfolio, liveRepoMap, onSelectPage, isClone 
                 </div>
 
                 {/* 03 Certifications */}
-                <div className="border-t border-b border-[#B8B0A4] py-[11px] flex items-start gap-[16px]">
+                <div className="border-t border-b border-[#B8B0A4] py-[13px] flex items-start gap-[16px]">
                   <span className="font-editorial-mono font-medium text-[11px] leading-[27px] tracking-[0.06em] text-[#923D32] w-[24px] shrink-0">
                     03
                   </span>
-                  <div className="flex-1 flex flex-col gap-[6px]">
+                  <div className="flex-1 flex flex-col gap-[10px]">
                     <h4 className="font-editorial font-black text-[19px] leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
                       Certifications
                     </h4>
-                    <div className="flex flex-col gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {(certifications || []).map((cert, idx) => (
-                        <div key={idx} className="font-editorial-serif text-[15px] leading-[21px] text-[#504C45]">
-                          <span className="font-semibold text-[#1C1B18]">{cert.title}</span>
-                          <span className="font-editorial-mono text-[11px] text-[#923D32] ml-2">
-                            {cert.issuer} ({cert.date})
-                          </span>
+                        <div
+                          key={idx}
+                          className="p-3 bg-[#EEE9DE]/75 border border-[#B8B0A4] flex flex-col justify-between gap-2"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-2">
+                              <span className="font-editorial font-bold text-[14.5px] leading-[19px] text-[#1C1B18]">
+                                {cert.title}
+                              </span>
+                              <span className="font-editorial-mono text-[10px] tracking-[0.05em] uppercase text-[#923D32] shrink-0">
+                                {cert.date}
+                              </span>
+                            </div>
+                            <div className="font-editorial-mono text-[11px] text-[#504C45] mt-0.5">
+                              {cert.issuer}
+                              {cert.skills?.length > 0 ? ` • ${cert.skills.join(", ")}` : ""}
+                            </div>
+                            {cert.credential_id && (
+                              <div
+                                className="font-editorial-mono text-[9.5px] text-[#504C45]/85 mt-1 truncate"
+                                title={`Credential ID: ${cert.credential_id}`}
+                              >
+                                ID: {cert.credential_id}
+                              </div>
+                            )}
+                          </div>
+
+                          {cert.credential_url && !isClone && (
+                            <div className="pt-1 border-t border-[#B8B0A4]/60">
+                              <a
+                                href={cert.credential_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 font-editorial-mono text-[10px] tracking-[0.06em] uppercase text-[#923D32] hover:text-[#1C1B18] hover:underline transition"
+                              >
+                                <span>Show credential</span>
+                                <span>↗</span>
+                              </a>
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
@@ -775,7 +786,7 @@ export default function EditorialAboutSection({ portfolio }) {
 
     timerRef.current = setTimeout(() => {
       setTearState(null);
-    }, 760);
+    }, 1220);
   };
 
   const activeVariant = tearState ? tearState.variant : 0;

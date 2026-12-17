@@ -769,18 +769,35 @@ export default function ResumeWorkstationSection({ portfolio, onContactClick }) 
                         <h2 className="text-xs font-black uppercase tracking-[0.18em] text-orange-600 mb-3">
                           Certifications
                         </h2>
-                        <div className="space-y-2.5">
+                        <div className="space-y-3">
                           {(certifications || []).map((cert, idx) => (
                             <div key={idx} className="text-xs">
-                              <div className="font-bold text-slate-900">
-                                {cert.title}{" "}
-                                <span className="text-orange-600 font-semibold">({cert.date})</span>
+                              <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                                <div className="font-bold text-slate-900">
+                                  {cert.title}{" "}
+                                  <span className="text-orange-600 font-semibold">
+                                    (Issued {cert.date})
+                                  </span>
+                                </div>
+                                {cert.credential_url && (
+                                  <a
+                                    href={cert.credential_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-[10px] font-bold text-orange-600 hover:underline shrink-0"
+                                  >
+                                    Verify ↗
+                                  </a>
+                                )}
                               </div>
-                              <div className="text-slate-500 font-medium">{cert.issuer}</div>
-                              {cert.detail && (
-                                <p className="text-slate-600 mt-0.5 leading-relaxed">
-                                  {cert.detail}
-                                </p>
+                              <div className="text-slate-500 font-medium">
+                                {cert.issuer}
+                                {cert.skills?.length > 0 ? ` • ${cert.skills.join(", ")}` : ""}
+                              </div>
+                              {cert.credential_id && (
+                                <div className="text-[10px] font-mono text-slate-400 truncate mt-0.5">
+                                  Credential ID: {cert.credential_id}
+                                </div>
                               )}
                             </div>
                           ))}
