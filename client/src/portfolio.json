@@ -143,5 +143,80 @@
     "github": "https://github.com/bam841",
     "repo": "https://github.com/bam841/Portwebsite",
     "email": "bam841@users.noreply.github.com"
+  },
+  "editorial": {
+    "issue_label": "INDEPENDENT PORTFOLIO",
+    "nameplate": "Bam Zapico",
+    "edition_label": "THE PERSONAL EDITION",
+    "edition_tagline": "A little more than the work.",
+    "portrait_image": "/static/img/JohnAbrahm.jpg",
+    "portrait_caption_left": "FIG. 01  /  SELF-PORTRAIT",
+    "portrait_caption_right": "BAM ZAPICO",
+    "about_marker": "A NOTE FROM ME",
+    "about_lead": "I’m a developer & designer who cares as much about how things work as how they look.",
+    "about_paragraphs": [
+      "I’m John Abrahm Zapico, a Computer Science graduate from National University in the Philippines. I love the early stages of building: asking the right questions, mapping clean data models, and finding the interface that feels effortless.",
+      "This portfolio is a personal edition of the systems, interfaces, and experiments I’ve built—and the engineering decisions that shaped them."
+    ],
+    "about_endnote_left": "FIELD NOTES  /  01",
+    "about_endnote_right": "A SHORT INTRODUCTION"
+  },
+  "recognition": [
+    {
+      "title": "BS Computer Science Capstone & Systems Showcase",
+      "organization": "National University — Philippines",
+      "year": "2024",
+      "detail": "Recognized for full-stack web architecture, relational database design, and interactive UI craftsmanship."
+    }
+  ],
+  "certifications": [
+    {
+      "title": "Full-Stack Web Engineering & REST API Design",
+      "issuer": "Academic & Independent Practice",
+      "date": "2024",
+      "detail": "Python (Flask), React, JavaScript (ES6+), responsive UI architecture, and modern deployment workflows."
+    },
+    {
+      "title": "Relational Database Design & SQL Systems",
+      "issuer": "National University — CS Curriculum",
+      "date": "2023",
+      "detail": "PostgreSQL, MariaDB, SQLite schema normalization, indexing, and ACID transaction management."
+    }
+  ],
+  "resume": {
+    "headline_role": "Creative Full-Stack & UI Developer",
+    "summary": "Computer Science graduate from National University (Philippines) with 4+ years of academic and freelance coding experience building full-stack web applications, RESTful APIs, relational databases, and expressive interactive interfaces.",
+    "website": "github.com/bam841/Portwebsite",
+    "coursework": [
+      "Data Structures & Algorithms",
+      "Object-Oriented Programming (Java & C++)",
+      "Relational Database Systems (PostgreSQL / MariaDB)",
+      "Software Engineering & Web Systems",
+      "Human-Computer Interaction & UI Design"
+    ],
+    "experience_entries": [
+      {
+        "period": "2023 — Present",
+        "role": "Independent Full-Stack Developer",
+        "company": "Freelance & Personal Studio",
+        "location": "Philippines (Remote)",
+        "bullets": [
+          "Designed and engineered interactive web portfolios and client applications using React, Python (Flask), Tailwind CSS, and SQLite/PostgreSQL.",
+          "Built custom 3D CSS workstation simulators, editorial motion transitions, and live GitHub contribution integrations with caching and resilient fallbacks.",
+          "Architected responsive component systems and clean REST APIs deployed seamlessly via Vercel and Docker."
+        ]
+      },
+      {
+        "period": "2020 — 2024",
+        "role": "BS Computer Science — Lead Developer (Academic Projects)",
+        "company": "National University (Philippines)",
+        "location": "Manila, Philippines",
+        "bullets": [
+          "Engineered normalized relational database systems with ACID transaction workflows in PostgreSQL and MariaDB.",
+          "Developed object-oriented software and systems modules in Java and C++ applying core data structures and algorithmic optimization.",
+          "Collaborated across student engineering teams using Git/GitHub workflows, code reviews, and modular documentation."
+        ]
+      }
+    ]
   }
 }

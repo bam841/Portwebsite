@@ -1,15 +1,13 @@
 import React, { useState, useEffect } from "react";
 import initialData from "./portfolio.json";
+import EditorialAboutSection from "./components/EditorialAboutSection";
+import ResumeWorkstationSection from "./components/ResumeWorkstationSection";
 
 export default function App() {
   const [portfolio, setPortfolio] = useState(initialData);
   const [activeTab, setActiveTab] = useState("home");
   const [contactSubmitted, setContactSubmitted] = useState(false);
   const [activeYear, setActiveYear] = useState("2026");
-  
-  // Interactive 3D Monitor Workstation State
-  const [monitorState, setMonitorState] = useState("angled"); // 'angled', 'front', 'tilt'
-  const [isMonitorFullscreen, setIsMonitorFullscreen] = useState(false);
 
   // Optional live fetch from serverless API
   useEffect(() => {
@@ -26,7 +24,7 @@ export default function App() {
       });
   }, []);
 
-  const { profile, metrics, skills, competencies, projects, experience, testimonial, socials } = portfolio || {};
+  const { profile, competencies, projects, testimonial, socials } = portfolio || {};
 
   const handleContactSubmit = (e) => {
     e.preventDefault();
@@ -39,10 +37,107 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const scrollToAboutEditorial = () => {
+    const el = document.getElementById("section-about-editorial");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+  };
+
   const scrollToAboutMonitor = () => {
     const el = document.getElementById("section-about-monitor");
     if (el) el.scrollIntoView({ behavior: "smooth" });
   };
+
+  // Ported from Python static/js/main.js:
+  // Viewport IntersectionObserver Domino & Pop-In Engine (re-triggers every time elements enter view)
+  useEffect(() => {
+    if (activeTab !== "home") return;
+
+    const childSelector =
+      ".domino-item, .domino-item-down, .picture-pop-in, .pill-pop-in, .aura-bloom";
+
+    const activateDomino = (el) => {
+      if (!el) return;
+      el.classList.remove("domino-active");
+      void el.offsetWidth;
+      el.classList.add("domino-active");
+
+      el.querySelectorAll(childSelector).forEach((child) => {
+        child.classList.remove("domino-active");
+        void child.offsetWidth;
+        child.classList.add("domino-active");
+      });
+    };
+
+    const deactivateDomino = (el) => {
+      if (!el) return;
+      el.classList.remove("domino-active");
+      el.querySelectorAll(childSelector).forEach((child) => {
+        child.classList.remove("domino-active");
+      });
+    };
+
+    const homePane = document.getElementById("tab-home");
+    if (!homePane) return;
+
+    if (!("IntersectionObserver" in window)) {
+      homePane.querySelectorAll(childSelector).forEach((el) => {
+        el.classList.add("domino-active");
+      });
+      return;
+    }
+
+    const clusterSelector =
+      '[data-purpose="hero-left-copy"], ' +
+      '[data-purpose="hero-portrait-center"], ' +
+      '[data-purpose="hero-portrait-mobile"], ' +
+      '[data-purpose="hero-right-details"], ' +
+      '[data-purpose="github-contributions-deck"]';
+
+    const selectors = [
+      '[data-purpose="top-navigation-bar"]',
+      '[data-purpose="hero-left-copy"]',
+      '[data-purpose="hero-portrait-center"]',
+      '[data-purpose="hero-portrait-mobile"]',
+      '[data-purpose="hero-right-details"]',
+      '[data-purpose="github-contributions-deck"]',
+      ".domino-item",
+      ".domino-item-down",
+      ".picture-pop-in",
+    ];
+
+    const rawElements = homePane.querySelectorAll(selectors.join(", "));
+    const observedSet = new Set();
+
+    rawElements.forEach((el) => {
+      if (!el) return;
+      const parentCluster = el.closest(clusterSelector);
+      if (parentCluster && parentCluster !== el) return;
+      observedSet.add(el);
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            activateDomino(entry.target);
+          } else {
+            deactivateDomino(entry.target);
+          }
+        });
+      },
+      {
+        root: null,
+        rootMargin: "0px 0px -20px 0px",
+        threshold: 0.05,
+      }
+    );
+
+    observedSet.forEach((el) => observer.observe(el));
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [activeTab]);
 
   return (
     <div className="relative w-full min-h-screen bg-[#0b0c0e] text-slate-800 flex flex-col font-sans overflow-x-hidden selection:bg-orange-500 selection:text-white">
@@ -51,7 +146,7 @@ export default function App() {
       {/* STICKY SUBPAGE NAVIGATION HEADER (when not on Home)            */}
       {/* ============================================================== */}
       {activeTab !== "home" && (
-        <header className="sticky top-0 w-full bg-white/95 backdrop-blur-md border-b border-slate-100 z-50 transition-all duration-300 shadow-sm">
+        <header className="no-print sticky top-0 w-full bg-white/95 backdrop-blur-md border-b border-slate-100 z-50 transition-all duration-300 shadow-sm">
           <div className="w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 py-4 flex items-center justify-between">
             <button
               onClick={() => switchTab("home")}
@@ -97,16 +192,19 @@ export default function App() {
       {/* TAB VIEW 1: HOME (SPLIT ORANGE & PURE WHITE HERO)             */}
       {/* ============================================================== */}
       {activeTab === "home" && (
-        <div className="relative w-full flex flex-col justify-between">
+        <div id="tab-home" className="tab-pane active relative w-full flex flex-col justify-between">
           
           {/* Top Fold */}
-          <div className="relative w-full min-h-screen bg-gradient-mesh overflow-hidden flex flex-col justify-between">
+          <div className="no-print relative w-full min-h-screen bg-gradient-mesh overflow-hidden flex flex-col justify-between">
             {/* Ambient Contour Circles */}
             <div className="contour-circle-1"></div>
             <div className="contour-circle-2"></div>
 
             {/* Top Navigation Header inside Hero */}
-            <header className="relative z-30 w-full max-w-7xl mx-auto flex items-center justify-between pt-8 px-6 sm:px-10 lg:px-12">
+            <header
+              data-purpose="top-navigation-bar"
+              className="relative z-30 w-full max-w-7xl mx-auto flex items-center justify-between pt-8 px-6 sm:px-10 lg:px-12 domino-item-down domino-d-1 domino-active"
+            >
               <button
                 onClick={() => switchTab("home")}
                 className="flex items-center gap-2 text-white group cursor-pointer border-none bg-transparent"
@@ -128,7 +226,7 @@ export default function App() {
                   WORK
                 </button>
                 <button
-                  onClick={scrollToAboutMonitor}
+                  onClick={scrollToAboutEditorial}
                   className="nav-btn hover:text-orange-600 transition-colors uppercase cursor-pointer border-none bg-transparent"
                 >
                   ABOUT
@@ -166,10 +264,13 @@ export default function App() {
             </div>
 
             {/* Central Hero Cutout Portrait */}
-            <div className="hidden md:flex absolute bottom-0 left-1/2 -translate-x-1/2 z-20 flex-col items-center justify-end pointer-events-none select-none h-[540px] sm:h-[600px] md:h-[650px] lg:h-[720px] max-h-[86vh]">
-              <div className="absolute bottom-12 left-1/2 -translate-x-1/2 w-[380px] lg:w-[480px] h-[420px] lg:h-[540px] rounded-full bg-gradient-to-t from-orange-500/25 via-orange-400/10 to-transparent blur-3xl pointer-events-none"></div>
+            <div
+              data-purpose="hero-portrait-center"
+              className="hidden md:flex absolute bottom-0 left-1/2 -translate-x-1/2 z-20 flex-col items-center justify-end pointer-events-none select-none h-[540px] sm:h-[600px] md:h-[650px] lg:h-[720px] max-h-[86vh]"
+            >
+              <div className="absolute bottom-12 left-1/2 -translate-x-1/2 w-[380px] lg:w-[480px] h-[420px] lg:h-[540px] rounded-full bg-gradient-to-t from-orange-500/25 via-orange-400/10 to-transparent blur-3xl pointer-events-none aura-bloom domino-d-pic domino-active"></div>
 
-              <div className="relative h-full flex items-end justify-center">
+              <div className="relative h-full flex items-end justify-center picture-pop-in domino-d-pic domino-active">
                 <img
                   alt={`${profile?.name || "Bam"} portrait`}
                   className="h-full w-auto max-w-none object-contain object-bottom drop-shadow-[0_28px_55px_rgba(0,0,0,0.28)] select-none pointer-events-none transition-transform duration-500 hover:scale-[1.01] portrait-cutout"
@@ -180,7 +281,7 @@ export default function App() {
                 />
 
                 {/* Floating Identity Pill */}
-                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md border border-slate-200/90 px-4 py-1.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap z-30 pointer-events-auto hover:scale-105 transition-transform">
+                <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md border border-slate-200/90 px-4 py-1.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap z-30 pointer-events-auto hover:scale-105 transition-transform pill-pop-in domino-d-pill domino-active">
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                   <span className="text-[11px] font-black uppercase tracking-wider text-slate-800">
                     {profile?.display_name || "Bam Zapico"}
@@ -196,17 +297,20 @@ export default function App() {
             <div className="relative z-20 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 h-full items-center px-6 sm:px-10 lg:px-12 pb-12 pt-6 pointer-events-none my-auto">
               
               {/* Left Column (Orange Background) */}
-              <div className="md:col-span-5 flex flex-col justify-center items-start pt-6 md:pt-10 pointer-events-auto">
-                <h1 className="font-bebas text-white text-[84px] sm:text-[110px] md:text-[130px] lg:text-[150px] tracking-tight mb-2 select-none drop-shadow-sm leading-none">
+              <div
+                data-purpose="hero-left-copy"
+                className="md:col-span-5 flex flex-col justify-center items-start pt-6 md:pt-10 pointer-events-auto"
+              >
+                <h1 className="font-bebas text-white text-[84px] sm:text-[110px] md:text-[130px] lg:text-[150px] tracking-tight mb-2 select-none drop-shadow-sm leading-none domino-item domino-d-2 domino-active">
                   {profile?.headline || "CREATE"}
                 </h1>
-                <p className="text-white/95 text-base md:text-[17px] font-medium leading-relaxed max-w-xs mb-8">
+                <p className="text-white/95 text-base md:text-[17px] font-medium leading-relaxed max-w-xs mb-8 domino-item domino-d-3 domino-active">
                   Designs that inspire.<br />Ideas that connect.
                 </p>
 
                 <button
                   onClick={() => switchTab("work")}
-                  className="inline-flex items-center gap-2 bg-white/95 hover:bg-white text-slate-900 font-bold text-xs uppercase tracking-wider px-7 py-3.5 rounded-full glow-button transition-all duration-300 hover:scale-105 active:scale-95 group mb-12 cursor-pointer border-none"
+                  className="inline-flex items-center gap-2 bg-white/95 hover:bg-white text-slate-900 font-bold text-xs uppercase tracking-wider px-7 py-3.5 rounded-full glow-button transition-all duration-300 hover:scale-105 active:scale-95 group mb-12 cursor-pointer border-none domino-item domino-d-4 domino-active"
                 >
                   <span>View Work</span>
                   <svg className="w-3.5 h-3.5 stroke-current stroke-2 fill-none transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 24 24">
@@ -216,7 +320,7 @@ export default function App() {
                 </button>
 
                 {/* Social Badges */}
-                <div className="flex flex-col gap-2.5">
+                <div className="flex flex-col gap-2.5 domino-item domino-d-5 domino-active">
                   <div className="flex items-center -space-x-2">
                     <div className="w-8 h-8 rounded-full border-2 border-[#E64A00] bg-orange-800 text-white flex items-center justify-center text-xs font-bold shadow-sm">Py</div>
                     <div className="w-8 h-8 rounded-full border-2 border-[#E64A00] bg-orange-700 text-white flex items-center justify-center text-xs font-bold shadow-sm">JS</div>
@@ -234,10 +338,13 @@ export default function App() {
               <div className="hidden md:block md:col-span-2"></div>
 
               {/* Right Column (Pure White Side) */}
-              <div className="md:col-span-5 flex flex-col justify-between items-start md:items-end h-full pt-10 md:pt-16 pb-4 pointer-events-auto ml-auto text-left">
+              <div
+                data-purpose="hero-right-details"
+                className="md:col-span-5 flex flex-col justify-between items-start md:items-end h-full pt-10 md:pt-16 pb-4 pointer-events-auto ml-auto text-left"
+              >
                 
                 {/* Availability Badge */}
-                <div className="w-full max-w-[320px] lg:max-w-[340px] mb-6 md:mb-10">
+                <div className="w-full max-w-[320px] lg:max-w-[340px] mb-6 md:mb-10 domino-item domino-d-6 domino-active">
                   <div className="flex items-center gap-2 text-xs font-bold tracking-wider uppercase text-orange-600 mb-1.5">
                     <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span>Available For Projects & Roles</span>
@@ -248,15 +355,19 @@ export default function App() {
                 </div>
 
                 {/* Mobile Hero Portrait */}
-                <div className="block md:hidden w-full my-6 flex flex-col items-center justify-center relative select-none">
+                <div
+                  data-purpose="hero-portrait-mobile"
+                  className="block md:hidden w-full my-6 flex flex-col items-center justify-center relative select-none picture-pop-in domino-d-pic domino-active"
+                >
                   <div className="relative w-full max-w-[280px] h-[340px] flex items-end justify-center">
+                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-t from-orange-200/50 to-transparent blur-xl pointer-events-none aura-bloom domino-d-pic domino-active"></div>
                     <img
                       alt={`${profile?.name} portrait`}
                       className="h-full w-auto object-contain object-bottom drop-shadow-[0_15px_30px_rgba(0,0,0,0.2)] portrait-cutout"
                       src={profile?.hero_image || "/static/img/newprofile_centered.png"}
                       onError={(e) => { e.target.src = profile?.github_avatar || "/static/img/JohnAbrahm.jpg"; }}
                     />
-                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md border border-slate-200/90 px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5 whitespace-nowrap">
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 bg-white/95 backdrop-blur-md border border-slate-200/90 px-3.5 py-1 rounded-full shadow-md flex items-center gap-1.5 whitespace-nowrap pill-pop-in domino-d-pill domino-active">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                       <span className="text-[10px] font-black uppercase tracking-wider text-slate-800">{profile?.display_name}</span>
                     </div>
@@ -265,7 +376,7 @@ export default function App() {
 
                 {/* Testimonial Card */}
                 {testimonial && (
-                  <div className="w-full max-w-[340px] lg:max-w-[360px] rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-xl hover:shadow-2xl hover:border-orange-200 p-5 relative z-20 text-left transition-all duration-300">
+                  <div className="w-full max-w-[340px] lg:max-w-[360px] rounded-2xl sm:rounded-3xl bg-white border border-slate-200/90 shadow-xl hover:shadow-2xl hover:border-orange-200 p-5 relative z-20 text-left transition-all duration-300 domino-item domino-d-7 domino-active">
                     <div className="flex items-start gap-3.5">
                       <div className="text-orange-600 font-serif text-3xl font-black leading-none shrink-0 select-none">“</div>
                       <div className="flex-1">
@@ -298,7 +409,7 @@ export default function App() {
             {/* Floating scroll prompt to Workstation */}
             <div
               onClick={scrollToAboutMonitor}
-              className="absolute bottom-4 right-8 sm:right-12 lg:right-16 z-30 hidden md:flex items-center gap-2 pointer-events-auto cursor-pointer group bg-white/85 hover:bg-white backdrop-blur-md px-4 py-2 rounded-full border border-slate-200/80 shadow-sm transition-all duration-300"
+              className="absolute bottom-4 right-8 sm:right-12 lg:right-16 z-30 hidden md:flex items-center gap-2 pointer-events-auto cursor-pointer group bg-white/85 hover:bg-white backdrop-blur-md px-4 py-2 rounded-full border border-slate-200/80 shadow-sm transition-all duration-300 domino-item domino-d-scroll domino-active"
             >
               <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-slate-600 group-hover:text-orange-600 transition-colors">
                 Explore Workstation
@@ -312,7 +423,10 @@ export default function App() {
           {/* ============================================================== */}
           {/* LIVE GITHUB ACTIVITY DECK                                      */}
           {/* ============================================================== */}
-          <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-14 mb-12 relative z-30">
+          <div
+            data-purpose="github-contributions-deck"
+            className="no-print w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-14 mb-12 relative z-30 domino-item domino-d-deck"
+          >
             <div className="rounded-2xl sm:rounded-3xl p-5 sm:p-6 bg-[#11141c] border border-white/10 shadow-2xl">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-white/10 mb-4">
                 <div className="flex items-center gap-3">
@@ -379,317 +493,17 @@ export default function App() {
           </div>
 
           {/* ============================================================== */}
-          {/* SECTION B: INTERACTIVE 3D MONITOR / ABOUT ME WORKSTATION       */}
+          {/* SECTION B: EDITORIAL "ABOUT ME" PAPER SECTION (FIGMA DESIGN)   */}
           {/* ============================================================== */}
-          <section
-            id="section-about-monitor"
-            className={`relative w-full min-h-screen bg-[#0d0f14] overflow-hidden flex flex-col items-center justify-center py-16 px-0 border-t border-white/5 transition-all duration-700 ${
-              isMonitorFullscreen ? "is-fullscreen !p-0 !border-t-transparent" : ""
-            }`}
-          >
-            {/* Deep Ambient Glow & Giant Watermark */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
-              <div className="ambient-orange-spotlight absolute top-12 left-1/2 -translate-x-1/2 w-[980px] h-[700px] blur-3xl opacity-60"></div>
-              <div className="absolute -bottom-20 right-10 w-[500px] h-[500px] rounded-full bg-orange-600/10 blur-[130px]"></div>
-              <div className="absolute top-8 left-1/2 -translate-x-1/2 select-none pointer-events-none opacity-[0.035] whitespace-nowrap font-syne text-[18vw] font-black text-orange-500 tracking-tighter">
-                BAM
-              </div>
-            </div>
+          <EditorialAboutSection portfolio={portfolio} />
 
-            <div className="relative z-20 w-full flex flex-col items-center justify-center">
-              
-              {/* Section Intro & Perspective Controls Bar */}
-              <div
-                className={`monitor-intro-bar w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 flex flex-col md:flex-row items-center justify-between gap-6 mb-6 ${
-                  isMonitorFullscreen ? "is-hidden" : ""
-                }`}
-              >
-                <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-bold uppercase tracking-wider mb-2">
-                    <span className="w-2 h-2 rounded-full bg-orange-500 animate-ping"></span>
-                    <span>Interactive 3D Workstation Experience</span>
-                  </div>
-                  <h2 className="text-3xl md:text-5xl font-black text-white tracking-tight">
-                    Workstation &amp; Profile OS
-                  </h2>
-                  <p className="text-slate-400 text-sm mt-1 max-w-lg">
-                    Explore Bam’s background narrative, core development toolchain, projects timeline, and academic competencies inside the display.
-                  </p>
-                </div>
-
-                {/* 3D Perspective Buttons */}
-                <div className="flex items-center gap-2 p-1.5 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-md">
-                  <button
-                    onClick={() => setMonitorState("angled")}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer border-none ${
-                      monitorState === "angled"
-                        ? "text-white bg-orange-600 shadow-md"
-                        : "text-slate-300 hover:text-white hover:bg-white/10 bg-transparent"
-                    }`}
-                  >
-                    Perspective 3D
-                  </button>
-                  <button
-                    onClick={() => setMonitorState("front")}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer border-none ${
-                      monitorState === "front"
-                        ? "text-white bg-orange-600 shadow-md"
-                        : "text-slate-300 hover:text-white hover:bg-white/10 bg-transparent"
-                    }`}
-                  >
-                    Front Facing
-                  </button>
-                  <button
-                    onClick={() => setMonitorState("tilt")}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer border-none ${
-                      monitorState === "tilt"
-                        ? "text-white bg-orange-600 shadow-md"
-                        : "text-slate-300 hover:text-white hover:bg-white/10 bg-transparent"
-                    }`}
-                  >
-                    Tilt View
-                  </button>
-                </div>
-              </div>
-
-              {/* 3D Monitor Viewport */}
-              <div
-                className={`monitor-viewport w-full max-w-[1080px] flex flex-col items-center select-none ${
-                  isMonitorFullscreen ? "is-fullscreen" : ""
-                }`}
-              >
-                
-                {/* The Monitor Unit (Screen + Bezel) */}
-                <div
-                  className={`monitor-assembly monitor-state-${monitorState} w-full bg-[#0a0a0c] p-3.5 sm:p-4 rounded-[30px] border border-white/15 relative overflow-hidden ${
-                    isMonitorFullscreen ? "is-fullscreen" : ""
-                  }`}
-                >
-                  {/* Glass Reflection Sheen */}
-                  <div className="absolute inset-0 pointer-events-none bg-gradient-to-tr from-transparent via-white/[0.03] to-white/[0.07] z-30 rounded-[30px]"></div>
-                  {/* Screen Bezel Camera Dot */}
-                  <div className="absolute top-2 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-slate-700 ring-1 ring-black z-30"></div>
-
-                  {/* INNER SCREEN DISPLAY */}
-                  <div
-                    className={`screen-inner-scroll w-full bg-[#f8fafc] text-slate-800 rounded-[22px] overflow-hidden shadow-inner flex flex-col border border-slate-200/90 screen-scrollbar overflow-y-auto ${
-                      isMonitorFullscreen ? "is-fullscreen !h-screen !max-h-screen" : ""
-                    }`}
-                  >
-                    
-                    {/* Top Bar Inside Monitor */}
-                    <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-6 py-3.5 flex items-center justify-between gap-4 shadow-sm">
-                      <div className="flex items-center gap-6">
-                        <div className="flex items-center gap-2">
-                          <span className="w-6 h-6 rounded-lg bg-orange-600 flex items-center justify-center text-white text-xs font-black">B</span>
-                          <span className="font-extrabold text-slate-900 tracking-tight text-base font-sans">{profile?.name}</span>
-                          <span className="hidden sm:inline-block text-[10px] text-slate-400 font-semibold uppercase tracking-wider border-l border-slate-200 pl-2">Developer OS</span>
-                        </div>
-                        <nav className="hidden md:flex items-center gap-5 text-xs font-bold text-slate-600">
-                          <a className="hover:text-orange-600 transition text-orange-600 font-extrabold" href="#os-overview">Overview</a>
-                          <a className="hover:text-orange-600 transition" href="#os-what-i-do">What I Do</a>
-                          <a className="hover:text-orange-600 transition" href="#os-experience">Education &amp; Exp</a>
-                          <a className="hover:text-orange-600 transition" href="#os-skills">Tech Stacks</a>
-                        </nav>
-                      </div>
-
-                      <div className="flex items-center gap-2.5">
-                        {/* Fullscreen Action Toggle */}
-                        <button
-                          onClick={() => setIsMonitorFullscreen(!isMonitorFullscreen)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition shadow-sm cursor-pointer border-none"
-                          title={isMonitorFullscreen ? "Exit Fullscreen" : "Expand to Fullscreen"}
-                        >
-                          <span>{isMonitorFullscreen ? "⤡" : "⤢"}</span>
-                          <span className="hidden sm:inline">{isMonitorFullscreen ? "Exit Fullscreen" : "Fullscreen"}</span>
-                        </button>
-                        <button
-                          className="bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs px-3.5 py-1.5 rounded-full transition shadow-sm cursor-pointer border-none"
-                          onClick={() => switchTab("contact")}
-                        >
-                          Get in Touch
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Section 1: Bio & Narrative */}
-                    <div className="p-6 sm:p-10 md:p-12 bg-white border-b border-slate-100" id="os-overview">
-                      <div className="max-w-4xl mx-auto">
-                        <div className="flex flex-col md:flex-row items-start md:items-center gap-6 sm:gap-8 mb-8">
-                          <div className="relative shrink-0">
-                            <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden ring-4 ring-orange-500/20 bg-slate-900 shadow-md">
-                              <img
-                                alt={profile?.name}
-                                className="w-full h-full object-cover object-top"
-                                src={profile?.about_image || profile?.avatar || "/static/img/JohnAbrahm.jpg"}
-                                onError={(e) => { e.target.src = profile?.github_avatar || "/static/img/JohnAbrahm.jpg"; }}
-                              />
-                            </div>
-                            <div className="absolute -bottom-2 -right-2 px-2 py-0.5 rounded-md bg-orange-600 text-white font-black text-[9px] uppercase tracking-wider shadow">
-                              BS CS
-                            </div>
-                          </div>
-                          <div>
-                            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-orange-600 mb-1.5">
-                              <span>{profile?.title}</span>
-                              <span className="text-slate-300">•</span>
-                              <span className="text-slate-500 font-semibold">{profile?.location}</span>
-                            </div>
-                            <h3 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight leading-tight">
-                              Hi, I’m John Abrahm Zapico. Building seamless digital realities.
-                            </h3>
-                            <p className="text-slate-600 text-sm sm:text-base leading-relaxed mt-2.5 max-w-2xl font-normal">
-                              {profile?.bio}
-                            </p>
-                          </div>
-                        </div>
-
-                        {/* Key Metrics Grid inside Monitor */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2">
-                          {metrics?.map((m, idx) => (
-                            <div
-                              key={idx}
-                              className={`p-4 rounded-xl transition ${
-                                idx === 1
-                                  ? "bg-orange-50/60 border border-orange-200/80"
-                                  : "bg-slate-50 border border-slate-200/70"
-                              } hover:border-orange-200`}
-                            >
-                              <span className={`text-[11px] font-bold ${idx === 1 ? "text-orange-600" : "text-slate-400"} uppercase tracking-wider block`}>
-                                {m.label}
-                              </span>
-                              <span className={`text-2xl sm:text-3xl font-black ${idx === 1 ? "text-orange-600" : "text-slate-900"} mt-1 block`}>
-                                {m.value}
-                              </span>
-                              <span className="text-[11px] text-slate-500 font-medium">{m.detail}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Section 2: What I Do / Competencies */}
-                    <div className="p-6 sm:p-10 md:p-12 bg-slate-50/70 border-b border-slate-100" id="os-what-i-do">
-                      <div className="max-w-4xl mx-auto">
-                        <div className="flex items-center justify-between mb-8">
-                          <div>
-                            <span className="text-[11px] font-bold uppercase tracking-wider text-orange-600">Core Competencies</span>
-                            <h4 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">What I Do &amp; How I Build</h4>
-                          </div>
-                          <span className="text-xs font-semibold text-slate-400 hidden sm:inline-block">End-to-End Execution</span>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                          {competencies?.map((comp, idx) => (
-                            <div key={idx} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between hover:shadow-md hover:border-orange-300 transition duration-200">
-                              <div>
-                                <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center font-black text-base mb-4">
-                                  0{idx + 1}
-                                </div>
-                                <h5 className="text-base font-bold text-slate-900 mb-2 leading-snug">{comp.title}</h5>
-                                <p className="text-xs text-slate-600 leading-relaxed mb-4">{comp.description}</p>
-                              </div>
-                              <div className="flex flex-wrap gap-1.5 pt-3 border-t border-slate-100">
-                                {comp.tags?.map((t, i) => (
-                                  <span key={i} className="text-[10px] font-semibold bg-slate-100 text-slate-700 px-2 py-0.5 rounded">
-                                    {t}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Section 3: Experience & Education */}
-                    <div className="p-6 sm:p-10 md:p-12 bg-white border-b border-slate-100" id="os-experience">
-                      <div className="max-w-4xl mx-auto">
-                        <div className="mb-8">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-orange-600">Timeline</span>
-                          <h4 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">Education &amp; Experience</h4>
-                        </div>
-
-                        <div className="space-y-6">
-                          {experience?.map((exp, idx) => (
-                            <div key={idx} className="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                              <div>
-                                <div className="text-xs font-bold text-orange-600 uppercase tracking-wider">{exp.period}</div>
-                                <h5 className="text-lg font-extrabold text-slate-900 mt-0.5">{exp.role} • {exp.company}</h5>
-                                <p className="text-xs text-slate-600 mt-1 max-w-xl">{exp.description}</p>
-                              </div>
-                              <div className="shrink-0">
-                                <span className="inline-block px-3 py-1 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-semibold">Verified</span>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Section 4: Skills Matrix inside Monitor */}
-                    <div className="p-6 sm:p-10 md:p-12 bg-slate-50/50" id="os-skills">
-                      <div className="max-w-4xl mx-auto">
-                        <div className="mb-6">
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-orange-600">Skills Matrix</span>
-                          <h4 className="text-2xl font-black text-slate-900 tracking-tight mt-0.5">Core Technical Stack</h4>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                          <div className="p-5 bg-white rounded-xl border border-slate-200">
-                            <h6 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Programming Languages</h6>
-                            <ul className="space-y-2">
-                              {skills?.languages?.map((sk, idx) => (
-                                <li key={idx} className="flex items-center justify-between text-xs font-medium text-slate-800">
-                                  <span>{sk.name}</span>
-                                  <span className="text-[10px] text-orange-600 font-bold bg-orange-50 px-2 py-0.5 rounded">{sk.level}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          <div className="p-5 bg-white rounded-xl border border-slate-200">
-                            <h6 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Front-End &amp; UI Motion</h6>
-                            <ul className="space-y-2">
-                              {skills?.frontend?.map((sk, idx) => (
-                                <li key={idx} className="flex items-center justify-between text-xs font-medium text-slate-800">
-                                  <span>{sk.name}</span>
-                                  <span className="text-[10px] text-orange-600 font-bold bg-orange-50 px-2 py-0.5 rounded">{sk.level}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          <div className="p-5 bg-white rounded-xl border border-slate-200">
-                            <h6 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Backend &amp; Databases</h6>
-                            <ul className="space-y-2">
-                              {skills?.backend?.map((sk, idx) => (
-                                <li key={idx} className="flex items-center justify-between text-xs font-medium text-slate-800">
-                                  <span>{sk.name}</span>
-                                  <span className="text-[10px] text-orange-600 font-bold bg-orange-50 px-2 py-0.5 rounded">{sk.level}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                  </div>
-                  {/* END INNER SCREEN */}
-
-                </div>
-
-                {/* Aluminum Stand Assembly */}
-                <div className={`monitor-stand-assembly ${isMonitorFullscreen ? "is-hidden" : ""}`} id="monitor-stand">
-                  <div className="w-24 h-16 aluminum-metal -mt-2 z-10 shadow-lg"></div>
-                  <div className="w-56 h-3 rounded-full aluminum-base z-20"></div>
-                </div>
-
-              </div>
-
-            </div>
-          </section>
+          {/* ============================================================== */}
+          {/* SECTION C: INTERACTIVE 3D MONITOR RESUME / CV VIEWER           */}
+          {/* ============================================================== */}
+          <ResumeWorkstationSection
+            portfolio={portfolio}
+            onContactClick={() => switchTab("contact")}
+          />
 
         </div>
       )}
@@ -698,7 +512,7 @@ export default function App() {
       {/* TAB VIEW 2: WORK / FEATURED PROJECTS                          */}
       {/* ============================================================== */}
       {activeTab === "work" && (
-        <div className="bg-white px-6 sm:px-10 lg:px-16 py-16 md:py-24 min-h-screen">
+        <div className="tab-pane active bg-white px-6 sm:px-10 lg:px-16 py-16 md:py-24 min-h-screen">
           <div className="max-w-6xl mx-auto">
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 pb-6 border-b border-slate-100 gap-4">
               <div>
@@ -773,99 +587,11 @@ export default function App() {
       )}
 
       {/* ============================================================== */}
-      {/* TAB VIEW 3: ABOUT                                              */}
+      {/* TAB VIEW 3: ABOUT (EDITORIAL PAPER-TEAR EXPERIENCE)            */}
       {/* ============================================================== */}
       {activeTab === "about" && (
-        <div className="bg-white px-6 sm:px-10 lg:px-16 py-16 md:py-24 min-h-screen">
-          <div className="max-w-5xl mx-auto">
-            <div className="mb-10 pb-6 border-b border-slate-100">
-              <span className="text-xs font-bold uppercase tracking-widest text-orange-600">Background & Philosophy</span>
-              <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mt-1">About {profile?.display_name || "Bam Zapico"}</h2>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 items-start mb-12">
-              <div className="rounded-3xl overflow-hidden shadow-lg border border-slate-200">
-                <img
-                  alt={profile?.name}
-                  className="w-full h-auto object-cover"
-                  src={profile?.about_image || profile?.avatar || "/static/img/JohnAbrahm.jpg"}
-                  onError={(e) => { e.target.src = profile?.github_avatar || "/static/img/JohnAbrahm.jpg"; }}
-                />
-              </div>
-              <div className="md:col-span-2 space-y-4 text-slate-600 text-base leading-relaxed">
-                <p className="font-bold text-slate-900 text-lg sm:text-xl">
-                  {profile?.title} based at {profile?.location}.
-                </p>
-                <p>{profile?.bio}</p>
-                <p>
-                  My engineering philosophy focuses on high-performance architecture, clean database normalization, and cinematic front-end animations that elevate ordinary web applications into unforgettable experiences.
-                </p>
-              </div>
-            </div>
-
-            {/* Technical Skills breakdown */}
-            <div className="mt-12 pt-8 border-t border-slate-100">
-              <h3 className="text-2xl font-black text-slate-900 mb-8">Technical Stack & Proficiency</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                {/* Languages */}
-                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-orange-600 mb-4">Programming Languages</h4>
-                  <div className="space-y-3">
-                    {skills?.languages?.map((s, idx) => (
-                      <div key={idx} className="flex justify-between items-center text-sm">
-                        <span className="font-bold text-slate-800">{s.name}</span>
-                        <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-orange-100 text-orange-700">{s.level}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Frontend */}
-                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-orange-600 mb-4">Frontend & UI Motion</h4>
-                  <div className="space-y-3">
-                    {skills?.frontend?.map((s, idx) => (
-                      <div key={idx} className="flex justify-between items-center text-sm">
-                        <span className="font-bold text-slate-800">{s.name}</span>
-                        <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-orange-100 text-orange-700">{s.level}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Backend */}
-                <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-orange-600 mb-4">Backend & Databases</h4>
-                  <div className="space-y-3">
-                    {skills?.backend?.map((s, idx) => (
-                      <div key={idx} className="flex justify-between items-center text-sm">
-                        <span className="font-bold text-slate-800">{s.name}</span>
-                        <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-orange-100 text-orange-700">{s.level}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Experience timeline */}
-            <div className="mt-14 pt-8 border-t border-slate-100">
-              <h3 className="text-2xl font-black text-slate-900 mb-8">Academic & Professional Journey</h3>
-              <div className="space-y-8">
-                {experience?.map((exp, idx) => (
-                  <div key={idx} className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 p-6 rounded-2xl bg-slate-50 border border-slate-100">
-                    <div>
-                      <span className="text-xs font-black uppercase tracking-wider text-orange-600">{exp.period}</span>
-                      <h4 className="text-xl font-bold text-slate-900 mt-1">{exp.role}</h4>
-                      <div className="text-sm font-semibold text-slate-500 mb-2">{exp.company}</div>
-                      <p className="text-slate-600 text-sm max-w-xl">{exp.description}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-          </div>
+        <div className="tab-pane active">
+          <EditorialAboutSection portfolio={portfolio} />
         </div>
       )}
 
@@ -873,7 +599,7 @@ export default function App() {
       {/* TAB VIEW 4: SERVICES                                           */}
       {/* ============================================================== */}
       {activeTab === "services" && (
-        <div className="bg-white px-6 sm:px-10 lg:px-16 py-16 md:py-24 min-h-screen">
+        <div className="tab-pane active bg-white px-6 sm:px-10 lg:px-16 py-16 md:py-24 min-h-screen">
           <div className="max-w-5xl mx-auto">
             <div className="mb-12 pb-6 border-b border-slate-100">
               <span className="text-xs font-bold uppercase tracking-widest text-orange-600">Core Capabilities</span>
@@ -924,7 +650,7 @@ export default function App() {
       {/* TAB VIEW 5: CONTACT                                            */}
       {/* ============================================================== */}
       {activeTab === "contact" && (
-        <div className="bg-white px-6 sm:px-10 lg:px-16 py-16 md:py-24 min-h-screen">
+        <div className="tab-pane active bg-white px-6 sm:px-10 lg:px-16 py-16 md:py-24 min-h-screen">
           <div className="max-w-4xl mx-auto">
             <div className="mb-10 pb-6 border-b border-slate-100">
               <span className="text-xs font-bold uppercase tracking-widest text-orange-600">Get in Touch</span>
@@ -1009,7 +735,7 @@ export default function App() {
       {/* ============================================================== */}
       {/* FOOTER                                                         */}
       {/* ============================================================== */}
-      <footer className="w-full bg-[#08090b] text-slate-500 py-8 px-6 sm:px-10 border-t border-white/5 text-xs">
+      <footer className="no-print w-full bg-[#08090b] text-slate-500 py-8 px-6 sm:px-10 border-t border-white/5 text-xs">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 text-white">
             <span className="w-6 h-6 rounded bg-orange-600 flex items-center justify-center text-white text-xs font-bold">B</span>
