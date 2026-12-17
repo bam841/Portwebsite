@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import initialData from "./portfolio.json";
+import GitHubActivityDeck from "./components/GitHubActivityDeck";
 import EditorialAboutSection from "./components/EditorialAboutSection";
 import ResumeWorkstationSection from "./components/ResumeWorkstationSection";
 
@@ -7,7 +8,6 @@ export default function App() {
   const [portfolio, setPortfolio] = useState(initialData);
   const [activeTab, setActiveTab] = useState("home");
   const [contactSubmitted, setContactSubmitted] = useState(false);
-  const [activeYear, setActiveYear] = useState("2026");
 
   // Optional live fetch from serverless API
   useEffect(() => {
@@ -421,76 +421,9 @@ export default function App() {
           </div>
 
           {/* ============================================================== */}
-          {/* LIVE GITHUB ACTIVITY DECK                                      */}
+          {/* LIVE GITHUB ACTIVITY DECK (REAL CONTRIBUTIONS & COMMITS)       */}
           {/* ============================================================== */}
-          <div
-            data-purpose="github-contributions-deck"
-            className="no-print w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-14 mb-12 relative z-30 domino-item domino-d-deck"
-          >
-            <div className="rounded-2xl sm:rounded-3xl p-5 sm:p-6 bg-[#11141c] border border-white/10 shadow-2xl">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-white/10 mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-400">Live GitHub Feed</span>
-                  </div>
-                  <h3 className="text-sm sm:text-base font-extrabold text-white tracking-tight">
-                    331+ contributions in the last year
-                  </h3>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <a
-                    href={socials?.github || "https://github.com/bam841"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] font-mono text-slate-400 hover:text-orange-400 transition-colors flex items-center gap-1.5 mr-2"
-                  >
-                    <span>@bam841</span>
-                  </a>
-                  <div className="flex items-center gap-1 bg-white/5 p-0.5 rounded-lg border border-white/10 text-[10px]">
-                    {["2026", "2025", "2024"].map((yr) => (
-                      <button
-                        key={yr}
-                        onClick={() => setActiveYear(yr)}
-                        className={`px-2.5 py-1 rounded-md transition cursor-pointer border-none ${
-                          activeYear === yr ? "bg-orange-600 text-white font-bold" : "text-slate-400 hover:text-white bg-transparent"
-                        }`}
-                      >
-                        {yr}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Heatmap visualization grid */}
-              <div className="overflow-x-auto py-2">
-                <div className="flex gap-1 min-w-[680px]">
-                  {Array.from({ length: 48 }).map((_, col) => (
-                    <div key={col} className="flex flex-col gap-1">
-                      {Array.from({ length: 7 }).map((_, row) => {
-                        const level = ((col * 7 + row) % 9 === 0) ? 3 : ((col + row) % 5 === 0) ? 2 : ((col * 3 + row) % 4 === 0) ? 1 : 0;
-                        const bgColors = [
-                          "bg-white/5",
-                          "bg-emerald-950/60 border border-emerald-800/40",
-                          "bg-emerald-700/80",
-                          "bg-emerald-500",
-                        ];
-                        return (
-                          <div
-                            key={row}
-                            className={`w-3 h-3 rounded-sm ${bgColors[level]} transition-colors hover:scale-125 hover:ring-1 hover:ring-emerald-400 cursor-pointer`}
-                            title={`Contribution activity on week ${col + 1}`}
-                          ></div>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+          <GitHubActivityDeck githubUrl={socials?.github} />
 
           {/* ============================================================== */}
           {/* SECTION B: EDITORIAL "ABOUT ME" PAPER SECTION (FIGMA DESIGN)   */}

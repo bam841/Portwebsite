@@ -108,8 +108,9 @@ function buildClipPaths(points) {
   return { leftPath, rightPath, strokePolyline };
 }
 
-function EditorialSheet({ pageId, portfolio, onSelectPage, isClone = false }) {
-  const { profile, projects, experience, skills, editorial, recognition, certifications } = portfolio || {};
+function EditorialSheet({ pageId, portfolio, liveRepoMap, onSelectPage, isClone = false }) {
+  const { profile, projects, pinned_projects, experience, skills, editorial, recognition, certifications } = portfolio || {};
+  const pinnedList = (pinned_projects && pinned_projects.length > 0 ? pinned_projects : projects) || [];
   const currentTab = EDITORIAL_TABS.find((t) => t.id === pageId) || EDITORIAL_TABS[0];
 
   const issueLabel = editorial?.issue_label || "INDEPENDENT PORTFOLIO";
@@ -335,69 +336,114 @@ function EditorialSheet({ pageId, portfolio, onSelectPage, isClone = false }) {
               </div>
             </div>
 
-            {/* Section Text */}
+            {/* Section Text — All 6 Pinned GitHub Repositories */}
             <div className="flex-1 flex flex-col justify-center">
-              <div className="flex items-center gap-[11px]">
-                <span className="inline-block w-[21px] h-px bg-[#923D32]" />
-                <span className="font-editorial-mono font-medium text-[12px] leading-[17px] tracking-[0.09em] text-[#923D32] uppercase">
-                  SELECTED WORK
-                </span>
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-[11px]">
+                  <span className="inline-block w-[21px] h-px bg-[#923D32]" />
+                  <span className="font-editorial-mono font-medium text-[12px] leading-[17px] tracking-[0.09em] text-[#923D32] uppercase">
+                    PINNED GITHUB REPOSITORIES
+                  </span>
+                </div>
+                {!isClone && (
+                  <a
+                    href={portfolio?.socials?.github || "https://github.com/bam841"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-editorial-mono text-[11px] tracking-[0.06em] text-[#504C45] hover:text-[#923D32] transition uppercase"
+                  >
+                    github.com/bam841 ↗
+                  </a>
+                )}
               </div>
 
-              <div className="pt-[14px] pb-[13px]">
-                <h3 className="font-editorial font-black text-[42px] sm:text-[56px] lg:text-[67px] leading-[1.08] tracking-[-0.05em] text-[#1C1B18] m-0">
+              <div className="pt-[12px] pb-[10px]">
+                <h3 className="font-editorial font-black text-[40px] sm:text-[52px] lg:text-[62px] leading-[1.06] tracking-[-0.05em] text-[#1C1B18] m-0">
                   My Personal Works
                 </h3>
               </div>
 
-              <p className="font-editorial-serif font-normal text-[20px] sm:text-[25px] leading-[1.28] tracking-[-0.01em] text-[#1C1B18] m-0">
-                A closer look at the projects I’ve made and the thinking behind them.
+              <p className="font-editorial-serif font-normal text-[18px] sm:text-[22px] leading-[1.28] tracking-[-0.01em] text-[#1C1B18] m-0">
+                Pinned repositories from my GitHub—spanning Web3 governance, AI developer tools, and machine learning.
               </p>
 
-              <div className="pt-[18px] flex flex-col">
-                {(projects || []).slice(0, 3).map((proj, idx) => (
-                  <div
-                    key={proj.id || idx}
-                    className="border-t border-[#B8B0A4] last:border-b py-[14px] flex items-start gap-[16px]"
-                  >
-                    <span className="font-editorial-mono font-medium text-[11px] leading-[27px] tracking-[0.06em] text-[#923D32] w-[24px] shrink-0">
-                      0{idx + 1}
-                    </span>
-                    <div className="flex-1 flex flex-col gap-[4px]">
-                      <div className="flex items-baseline justify-between gap-3 flex-wrap">
-                        <h4 className="font-editorial font-black text-[18px] sm:text-[19px] leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
-                          {proj.title}
-                        </h4>
-                        {proj.github_url && !isClone && (
-                          <a
-                            href={proj.github_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-editorial-mono text-[11px] tracking-[0.06em] text-[#923D32] hover:underline uppercase shrink-0"
-                          >
-                            View Repo ↗
-                          </a>
-                        )}
-                      </div>
-                      <p className="font-editorial-serif font-normal text-[15px] sm:text-[16px] leading-[22px] text-[#504C45] m-0">
-                        {proj.description}
-                      </p>
-                      {proj.tags?.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {proj.tags.slice(0, 4).map((tag, i) => (
-                            <span
-                              key={i}
-                              className="font-editorial-mono text-[10px] tracking-[0.04em] uppercase px-2 py-0.5 bg-[#EEE9DE] border border-[#B8B0A4]/70 text-[#504C45]"
-                            >
-                              {tag}
-                            </span>
-                          ))}
+              <div className="pt-[16px] grid grid-cols-1 md:grid-cols-2 gap-x-7">
+                {pinnedList.map((proj, idx) => {
+                  const liveMeta = liveRepoMap?.[proj.repo || proj.title];
+                  const stars =
+                    typeof liveMeta?.stargazers_count === "number"
+                      ? liveMeta.stargazers_count
+                      : proj.stars || 0;
+                  const lang = liveMeta?.language || proj.language;
+                  const demoUrl = liveMeta?.homepage || proj.demo_url;
+                  const indexLabel = String(idx + 1).padStart(2, "0");
+
+                  return (
+                    <div
+                      key={proj.id || idx}
+                      className="border-t border-[#B8B0A4] py-[12px] flex items-start gap-[12px]"
+                    >
+                      <span className="font-editorial-mono font-medium text-[11px] leading-[22px] tracking-[0.06em] text-[#923D32] w-[20px] shrink-0">
+                        {indexLabel}
+                      </span>
+                      <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="font-editorial font-black text-[15px] sm:text-[16px] leading-[20px] tracking-[-0.02em] text-[#1C1B18] m-0 break-words">
+                            {proj.title}
+                          </h4>
+                          <div className="flex items-center gap-2 shrink-0 pt-0.5">
+                            {demoUrl && demoUrl !== "#" && !isClone && (
+                              <a
+                                href={demoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-editorial-mono text-[10px] tracking-[0.05em] text-[#1C1B18] hover:text-[#923D32] hover:underline uppercase"
+                              >
+                                Live ↗
+                              </a>
+                            )}
+                            {proj.github_url && !isClone && (
+                              <a
+                                href={proj.github_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-editorial-mono text-[10px] tracking-[0.05em] text-[#923D32] hover:underline uppercase"
+                              >
+                                Repo ↗
+                              </a>
+                            )}
+                          </div>
                         </div>
-                      )}
+
+                        <p className="font-editorial-serif font-normal text-[13.5px] sm:text-[14px] leading-[19px] text-[#504C45] m-0 line-clamp-2">
+                          {proj.description}
+                        </p>
+
+                        <div className="flex items-center flex-wrap gap-2 pt-1">
+                          {lang && (
+                            <span className="inline-flex items-center gap-1.5 font-editorial-mono text-[10px] tracking-[0.03em] text-[#1C1B18]">
+                              <span
+                                className="w-2 h-2 rounded-full inline-block"
+                                style={{ backgroundColor: proj.language_color || "#923D32" }}
+                              />
+                              <span>{lang}</span>
+                            </span>
+                          )}
+                          {stars > 0 && (
+                            <span className="font-editorial-mono text-[10px] text-[#504C45]">
+                              ★ {stars}
+                            </span>
+                          )}
+                          <span className="font-editorial-mono text-[9.5px] tracking-[0.05em] uppercase px-1.5 py-0.5 bg-[#EEE9DE] border border-[#B8B0A4]/70 text-[#504C45]">
+                            Pinned
+                          </span>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
+              <div className="w-full h-px bg-[#B8B0A4]" />
             </div>
           </>
         )}
@@ -672,14 +718,36 @@ function EditorialSheet({ pageId, portfolio, onSelectPage, isClone = false }) {
 export default function EditorialAboutSection({ portfolio }) {
   const [activePage, setActivePage] = useState("about");
   const [tearState, setTearState] = useState(null); // { outgoingPage, key, variant }
+  const [liveRepoMap, setLiveRepoMap] = useState({});
   const timerRef = useRef(null);
   const uid = useId().replace(/:/g, "");
 
   useEffect(() => {
+    let cancelled = false;
+    const githubUrl = portfolio?.socials?.github || "https://github.com/bam841";
+    const username = githubUrl.replace(/\/+$/, "").split("/").pop() || "bam841";
+
+    fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?per_page=100`, {
+      headers: { Accept: "application/vnd.github+json" },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((repos) => {
+        if (cancelled || !Array.isArray(repos)) return;
+        const map = {};
+        repos.forEach((r) => {
+          if (r && r.name) map[r.name] = r;
+        });
+        setLiveRepoMap(map);
+      })
+      .catch(() => {
+        // Keep static portfolio.json metadata cleanly
+      });
+
     return () => {
+      cancelled = true;
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, []);
+  }, [portfolio?.socials?.github]);
 
   const handleSelectPage = (targetId) => {
     if (targetId === activePage) return;
@@ -747,6 +815,7 @@ export default function EditorialAboutSection({ portfolio }) {
           <EditorialSheet
             pageId={activePage}
             portfolio={portfolio}
+            liveRepoMap={liveRepoMap}
             onSelectPage={handleSelectPage}
           />
         </div>
@@ -770,6 +839,7 @@ export default function EditorialAboutSection({ portfolio }) {
                 <EditorialSheet
                   pageId={tearState.outgoingPage}
                   portfolio={portfolio}
+                  liveRepoMap={liveRepoMap}
                   onSelectPage={() => {}}
                   isClone
                 />
@@ -802,6 +872,7 @@ export default function EditorialAboutSection({ portfolio }) {
                 <EditorialSheet
                   pageId={tearState.outgoingPage}
                   portfolio={portfolio}
+                  liveRepoMap={liveRepoMap}
                   onSelectPage={() => {}}
                   isClone
                 />

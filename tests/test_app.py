@@ -26,7 +26,7 @@ class PortfolioAppTestCase(unittest.TestCase):
         html = response.data.decode('utf-8')
         self.assertIn("John Abrahm Zapico", html)
         self.assertIn("Bam", html)
-        self.assertIn("Portwebsite", html)
+        self.assertIn("mandate402", html)
         self.assertIn("Interactive 3D Workstation Experience", html)
 
     def test_api_portfolio_endpoint(self):

@@ -3,6 +3,7 @@
   "outputDirectory": "client/build",
   "rewrites": [
     { "source": "/api/portfolio", "destination": "/client/api/portfolio.js" },
+    { "source": "/api/github-contributions", "destination": "/client/api/github-contributions.js" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

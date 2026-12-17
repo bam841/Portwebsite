@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/api/portfolio", "destination": "/api/portfolio.js" },
+    { "source": "/api/github-contributions", "destination": "/api/github-contributions.js" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
