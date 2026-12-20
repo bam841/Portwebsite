@@ -109,8 +109,17 @@ function buildClipPaths(points) {
   return { leftPath, rightPath, strokePolyline };
 }
 
-function EditorialSheet({ pageId, portfolio, liveRepoMap, onSelectPage, isClone = false }) {
+function EditorialSheet({
+  pageId,
+  portfolio,
+  liveRepoMap,
+  onSelectPage,
+  isClone = false,
+  animateEntrance = false,
+}) {
   const { profile, projects, pinned_projects, experience, skills, editorial, recognition, certifications } = portfolio || {};
+  const ink = (delayClass) => (animateEntrance ? `paper-ink-reveal ${delayClass}` : "");
+  const photoReveal = animateEntrance ? "paper-photo-reveal" : "";
   const pinnedList = (pinned_projects && pinned_projects.length > 0 ? pinned_projects : projects) || [];
   const currentTab = EDITORIAL_TABS.find((t) => t.id === pageId) || EDITORIAL_TABS[0];
 
@@ -134,7 +143,7 @@ function EditorialSheet({ pageId, portfolio, liveRepoMap, onSelectPage, isClone 
       {/* TOP: PORTFOLIO MASTHEAD + 4-BUTTON NAVIGATION STRIP    */}
       {/* ====================================================== */}
       <div>
-        <div className="flex flex-col gap-[13px]">
+        <div className={`flex flex-col gap-[13px] ${ink("paper-ink-d-1")}`}>
           <div className="flex items-center justify-between gap-4">
             <span className="font-editorial-mono font-medium text-[11px] sm:text-[13px] leading-[18px] tracking-[0.09em] text-[#1C1B18] uppercase">
               {issueLabel}
@@ -166,7 +175,7 @@ function EditorialSheet({ pageId, portfolio, liveRepoMap, onSelectPage, isClone 
         {/* 4-Button Editorial Navigation Strip */}
         <nav
           aria-label="Editorial portfolio sections"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[10px] pt-[16px] pb-[3px]"
+          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[10px] pt-[16px] pb-[3px] ${ink("paper-ink-d-2")}`}
         >
           {EDITORIAL_TABS.map((tab) => {
             const isActive = tab.id === pageId;
@@ -229,7 +238,7 @@ function EditorialSheet({ pageId, portfolio, liveRepoMap, onSelectPage, isClone 
           <>
             {/* Portrait Column */}
             <div className="w-full lg:w-[40%] xl:w-[42%] lg:max-w-[580px] lg:shrink-0 flex flex-col gap-[10px]">
-              <div className="w-full h-[380px] sm:h-[460px] lg:h-[58vh] lg:min-h-[460px] lg:max-h-[620px] bg-[#F3EBDB] border border-[#B8B0A4] overflow-hidden relative">
+              <div className={`w-full h-[380px] sm:h-[460px] lg:h-[58vh] lg:min-h-[460px] lg:max-h-[620px] bg-[#F3EBDB] border border-[#B8B0A4] overflow-hidden relative ${photoReveal}`}>
                 <img
                   src={portraitImage}
                   alt={`${profile?.name || "Bam Zapico"} portrait`}
@@ -239,7 +248,7 @@ function EditorialSheet({ pageId, portfolio, liveRepoMap, onSelectPage, isClone 
                   }}
                 />
               </div>
-              <div className="flex items-center justify-between gap-2">
+              <div className={`flex items-center justify-between gap-2 ${ink("paper-ink-d-4")}`}>
                 <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
                   {editorial?.portrait_caption_left || "FIG. 01  /  SELF-PORTRAIT"}
                 </span>
@@ -252,20 +261,20 @@ function EditorialSheet({ pageId, portfolio, liveRepoMap, onSelectPage, isClone 
             {/* Biography Column */}
             <div className="flex-1 flex flex-col justify-between lg:min-h-[58vh] lg:max-h-[620px] lg:pt-[12px]">
               <div>
-                <div className="flex items-center gap-[11px]">
+                <div className={`flex items-center gap-[11px] ${ink("paper-ink-d-3")}`}>
                   <span className="inline-block w-[21px] h-px bg-[#923D32]" />
                   <span className="font-editorial-mono font-medium text-[12px] leading-[17px] tracking-[0.09em] text-[#923D32] uppercase">
                     {editorial?.about_marker || "A NOTE FROM ME"}
                   </span>
                 </div>
 
-                <div className="pt-[14px] pb-[18px]">
+                <div className={`pt-[14px] pb-[18px] ${ink("paper-ink-d-3")}`}>
                   <h3 className="font-editorial font-black text-[52px] sm:text-[70px] lg:text-[85px] leading-[1.05] tracking-[-0.045em] text-[#1C1B18] m-0">
                     About me
                   </h3>
                 </div>
 
-                <div className="flex flex-col gap-[20px]">
+                <div className={`flex flex-col gap-[20px] ${ink("paper-ink-d-4")}`}>
                   <p className="font-editorial-serif font-normal text-[22px] sm:text-[26px] lg:text-[29px] leading-[1.28] tracking-[-0.02em] text-[#1C1B18] m-0">
                     {editorial?.about_lead ||
                       "I’m a developer & designer who cares as much about how things work as how they look."}
@@ -281,7 +290,7 @@ function EditorialSheet({ pageId, portfolio, liveRepoMap, onSelectPage, isClone 
                 </div>
               </div>
 
-              <div className="pt-[23px] flex flex-col gap-[12px] mt-6">
+              <div className={`pt-[23px] flex flex-col gap-[12px] mt-6 ${ink("paper-ink-d-5")}`}>
                 <div className="w-full h-px bg-[#B8B0A4]" />
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.06em] text-[#923D32] uppercase">
@@ -711,7 +720,7 @@ function EditorialSheet({ pageId, portfolio, liveRepoMap, onSelectPage, isClone 
       {/* ====================================================== */}
       {/* PORTFOLIO COLOPHON FOOTER                              */}
       {/* ====================================================== */}
-      <div className="flex flex-col gap-[12px] pt-2">
+      <div className={`flex flex-col gap-[12px] pt-2 ${ink("paper-ink-d-5")}`}>
         <div className="w-full h-px bg-[#1C1B18]" />
         <div className="flex items-center justify-between gap-2">
           <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
@@ -730,8 +739,77 @@ export default function EditorialAboutSection({ portfolio }) {
   const [activePage, setActivePage] = useState("about");
   const [tearState, setTearState] = useState(null); // { outgoingPage, key, variant }
   const [liveRepoMap, setLiveRepoMap] = useState({});
+  const [entrancePhase, setEntrancePhase] = useState(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return "settled";
+    }
+    return "waiting";
+  });
+  const sectionRef = useRef(null);
   const timerRef = useRef(null);
+  const entranceTimerRef = useRef(null);
+  const activePageRef = useRef(activePage);
+  const tearStateRef = useRef(tearState);
   const uid = useId().replace(/:/g, "");
+
+  activePageRef.current = activePage;
+  tearStateRef.current = tearState;
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion || !("IntersectionObserver" in window)) {
+      setEntrancePhase("settled");
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setEntrancePhase((prev) => {
+              if (prev !== "waiting") return prev;
+              if (entranceTimerRef.current) clearTimeout(entranceTimerRef.current);
+              entranceTimerRef.current = setTimeout(() => {
+                setEntrancePhase("settled");
+              }, 1450);
+              return "entering";
+            });
+          } else if (
+            entry.boundingClientRect.top > window.innerHeight * 0.85 &&
+            activePageRef.current === "about" &&
+            !tearStateRef.current
+          ) {
+            // Reset cleanly when scrolled completely back up above the section
+            if (entranceTimerRef.current) clearTimeout(entranceTimerRef.current);
+            setEntrancePhase("waiting");
+          }
+        });
+      },
+      {
+        root: null,
+        rootMargin: "0px 0px -6% 0px",
+        threshold: 0.08,
+      }
+    );
+
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      if (entranceTimerRef.current) clearTimeout(entranceTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -763,6 +841,9 @@ export default function EditorialAboutSection({ portfolio }) {
   const handleSelectPage = (targetId) => {
     if (targetId === activePage) return;
 
+    if (entranceTimerRef.current) clearTimeout(entranceTimerRef.current);
+    setEntrancePhase("settled");
+
     const prefersReducedMotion =
       typeof window !== "undefined" &&
       window.matchMedia &&
@@ -793,11 +874,18 @@ export default function EditorialAboutSection({ portfolio }) {
   const { leftPath, rightPath, strokePolyline } = buildClipPaths(JAGGED_SEAM_VARIANTS[activeVariant]);
   const leftClipId = `paper-tear-left-${uid}`;
   const rightClipId = `paper-tear-right-${uid}`;
+  const entranceClass =
+    entrancePhase === "waiting"
+      ? "paper-entrance-waiting"
+      : entrancePhase === "entering"
+      ? "paper-entrance-entering"
+      : "";
 
   return (
     <section
+      ref={sectionRef}
       id="section-about-editorial"
-      className="no-print relative w-full min-h-screen bg-[#F5F2EC] overflow-hidden"
+      className={`no-print paper-entrance-stage relative w-full min-h-screen bg-[#0b0c0e] overflow-hidden ${entranceClass}`}
     >
       {/* Hidden SVG ClipPath Definitions for Jagged Paper-Tear Halves */}
       <svg
@@ -816,8 +904,21 @@ export default function EditorialAboutSection({ portfolio }) {
         </defs>
       </svg>
 
+      {/* Stacked Paper Under-Sheets (only during paper arrival) */}
+      {entrancePhase !== "settled" && (
+        <>
+          <div aria-hidden="true" className="paper-stack-sheet paper-stack-sheet-2 z-0" />
+          <div aria-hidden="true" className="paper-stack-sheet paper-stack-sheet-1 z-0" />
+        </>
+      )}
+
       {/* Edge-to-Edge Full-Page Editorial Sheet Container */}
-      <div className="relative w-full min-h-screen overflow-hidden bg-[#F5F2EC]">
+      <div className="paper-sheet-shell relative z-10 w-full min-h-screen overflow-hidden bg-[#F5F2EC]">
+        {/* Soft studio light sheen sweeping down the paper as it settles */}
+        {entrancePhase !== "settled" && (
+          <div aria-hidden="true" className="paper-entrance-sheen" />
+        )}
+
         {/* Base Layer: Newly Selected Destination Page */}
         <div
           key={`base-${activePage}-${tearState?.key || 0}`}
@@ -828,6 +929,7 @@ export default function EditorialAboutSection({ portfolio }) {
             portfolio={portfolio}
             liveRepoMap={liveRepoMap}
             onSelectPage={handleSelectPage}
+            animateEntrance={entrancePhase !== "settled"}
           />
         </div>
 
