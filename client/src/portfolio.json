@@ -84,38 +84,163 @@
       "icon": "database"
     }
   ],
+  "pinned_projects": [
+    {
+      "id": "mandate402",
+      "repo": "mandate402",
+      "title": "mandate402",
+      "category": "Web3 Governance & Treasury",
+      "year": "2026",
+      "language": "TypeScript",
+      "language_color": "#3178c6",
+      "stars": 0,
+      "description": "Mandate402 is a Morph-native governance and treasury control layer for x402 commerce.",
+      "tags": ["TypeScript", "Morph", "x402", "Governance"],
+      "image": "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=900&q=80",
+      "github_url": "https://github.com/bam841/mandate402",
+      "demo_url": "https://mandate402.vercel.app"
+    },
+    {
+      "id": "stellarx-workshop-pup-may-2026",
+      "repo": "StellarX-Workshop-PUP-May-2026",
+      "title": "StellarX-Workshop-PUP-May-2026",
+      "category": "Blockchain Workshop",
+      "year": "2026",
+      "language": "TypeScript",
+      "language_color": "#3178c6",
+      "stars": 0,
+      "description": "Hands-on Stellar blockchain workshop project built with TypeScript for PUP (May 2026).",
+      "tags": ["TypeScript", "Stellar", "Web3", "Workshop"],
+      "image": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80",
+      "github_url": "https://github.com/bam841/StellarX-Workshop-PUP-May-2026",
+      "demo_url": ""
+    },
+    {
+      "id": "brain-demented-nondemented-identifier",
+      "repo": "Brain_demented-NonDementedIdentifier",
+      "title": "Brain_demented-NonDementedIdentifier",
+      "category": "Medical AI & Computer Vision",
+      "year": "2026",
+      "language": "Jupyter Notebook",
+      "language_color": "#DA5B0B",
+      "stars": 1,
+      "description": "Deep learning brain MRI classifier developed in Jupyter Notebook to distinguish demented vs. non-demented scans.",
+      "tags": ["Jupyter Notebook", "Python", "Deep Learning", "Medical AI"],
+      "image": "https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=900&q=80",
+      "github_url": "https://github.com/bam841/Brain_demented-NonDementedIdentifier",
+      "demo_url": ""
+    },
+    {
+      "id": "omnidev-cli",
+      "repo": "OmniDev-CLI",
+      "title": "OmniDev-CLI",
+      "category": "AI Developer Tooling",
+      "year": "2026",
+      "language": "TypeScript",
+      "language_color": "#3178c6",
+      "stars": 1,
+      "description": "Accessible AI coding CLI assistant for students and indie developers—unifies codebase context management and rate-limit handling across free-tier APIs and local open-weight models.",
+      "tags": ["TypeScript", "CLI", "AI Agents", "Open-Weight LLMs"],
+      "image": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&q=80",
+      "github_url": "https://github.com/bam841/OmniDev-CLI",
+      "demo_url": ""
+    },
+    {
+      "id": "finance-sentiment-analysis",
+      "repo": "FinanceSentimentAnalysis",
+      "title": "FinanceSentimentAnalysis",
+      "category": "FinTech NLP",
+      "year": "2026",
+      "language": "Jupyter Notebook",
+      "language_color": "#DA5B0B",
+      "stars": 1,
+      "description": "Machine learning model trained with FinBERT to classify whether financial news carries a positive or negative market impact.",
+      "tags": ["Jupyter Notebook", "FinBERT", "NLP", "Machine Learning"],
+      "image": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80",
+      "github_url": "https://github.com/bam841/FinanceSentimentAnalysis",
+      "demo_url": ""
+    },
+    {
+      "id": "car-review-sentiment-analysis",
+      "repo": "CarReviewSentimentAnalysis",
+      "title": "CarReviewSentimentAnalysis",
+      "category": "NLP & Sentiment Analysis",
+      "year": "2026",
+      "language": "Jupyter Notebook",
+      "language_color": "#DA5B0B",
+      "stars": 1,
+      "description": "Automotive review sentiment analysis model powered by the RoBERTa transformer architecture.",
+      "tags": ["Jupyter Notebook", "RoBERTa", "NLP", "Transformers"],
+      "image": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80",
+      "github_url": "https://github.com/bam841/CarReviewSentimentAnalysis",
+      "demo_url": ""
+    }
+  ],
   "projects": [
     {
-      "id": "portwebsite",
-      "title": "Portwebsite — Interactive Developer Portfolio",
-      "category": "Web Engineering & 3D UI",
-      "year": "2024",
-      "description": "A high-end developer showcase featuring an interactive 3D monitor workstation, smooth tab transitions, and Python Flask backend integration.",
-      "tags": ["Python", "Flask", "Tailwind CSS", "3D Motion", "JavaScript"],
-      "image": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=900&q=80",
-      "github_url": "https://github.com/bam841/Portwebsite",
-      "demo_url": "#"
+      "id": "mandate402",
+      "title": "mandate402",
+      "category": "Web3 Governance & Treasury",
+      "year": "2026",
+      "description": "Mandate402 is a Morph-native governance and treasury control layer for x402 commerce.",
+      "tags": ["TypeScript", "Morph", "x402", "Governance"],
+      "image": "https://images.unsplash.com/photo-1639762681485-074b7f938ba0?auto=format&fit=crop&w=900&q=80",
+      "github_url": "https://github.com/bam841/mandate402",
+      "demo_url": "https://mandate402.vercel.app"
     },
     {
-      "id": "enterprise-db",
-      "title": "Academic Database Systems & Management Solutions",
-      "category": "Enterprise Systems",
-      "year": "2023 - 2024",
-      "description": "Relational database models, ACID transaction management, and backend queries developed for academic projects at National University.",
-      "tags": ["PostgreSQL", "MariaDB", "Java", "SQL Architecture"],
+      "id": "omnidev-cli",
+      "title": "OmniDev-CLI",
+      "category": "AI Developer Tooling",
+      "year": "2026",
+      "description": "Accessible AI coding CLI assistant for students and indie developers—unifies codebase context management and rate-limit handling across free-tier APIs and local open-weight models.",
+      "tags": ["TypeScript", "CLI", "AI Agents", "Open-Weight LLMs"],
       "image": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=900&q=80",
-      "github_url": "https://github.com/bam841",
+      "github_url": "https://github.com/bam841/OmniDev-CLI",
       "demo_url": "#"
     },
     {
-      "id": "ui-motion-lab",
-      "title": "Cinematic UI & Component Design Systems",
-      "category": "Front-End & Motion",
-      "year": "2024",
-      "description": "Custom CSS keyframe animations, glassmorphic card overlays, responsive navigation components, and dark luxury themes.",
-      "tags": ["CSS3", "JavaScript", "Design Tokens", "Glassmorphism"],
-      "image": "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=900&q=80",
-      "github_url": "https://github.com/bam841",
+      "id": "finance-sentiment-analysis",
+      "title": "FinanceSentimentAnalysis",
+      "category": "FinTech NLP",
+      "year": "2026",
+      "description": "Machine learning model trained with FinBERT to classify whether financial news carries a positive or negative market impact.",
+      "tags": ["Jupyter Notebook", "FinBERT", "NLP", "Machine Learning"],
+      "image": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80",
+      "github_url": "https://github.com/bam841/FinanceSentimentAnalysis",
+      "demo_url": "#"
+    },
+    {
+      "id": "car-review-sentiment-analysis",
+      "title": "CarReviewSentimentAnalysis",
+      "category": "NLP & Sentiment Analysis",
+      "year": "2026",
+      "description": "Automotive review sentiment analysis model powered by the RoBERTa transformer architecture.",
+      "tags": ["Jupyter Notebook", "RoBERTa", "NLP", "Transformers"],
+      "image": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80",
+      "github_url": "https://github.com/bam841/CarReviewSentimentAnalysis",
+      "demo_url": "#"
+    },
+    {
+      "id": "brain-demented-nondemented-identifier",
+      "title": "Brain_demented-NonDementedIdentifier",
+      "category": "Medical AI & Computer Vision",
+      "year": "2026",
+      "description": "Deep learning brain MRI classifier developed in Jupyter Notebook to distinguish demented vs. non-demented scans.",
+      "tags": ["Jupyter Notebook", "Python", "Deep Learning", "Medical AI"],
+      "image": "https://images.unsplash.com/photo-1559757175-5700dde675bc?auto=format&fit=crop&w=900&q=80",
+      "github_url": "https://github.com/bam841/Brain_demented-NonDementedIdentifier",
+      "demo_url": "#"
+    },
+    {
+      "id": "stellarx-workshop-pup-may-2026",
+      "title": "StellarX-Workshop-PUP-May-2026",
+      "category": "Blockchain Workshop",
+      "year": "2026",
+      "description": "Hands-on Stellar blockchain workshop project built with TypeScript for PUP (May 2026).",
+      "tags": ["TypeScript", "Stellar", "Web3", "Workshop"],
+      "image": "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80",
+      "github_url": "https://github.com/bam841/StellarX-Workshop-PUP-May-2026",
       "demo_url": "#"
     }
   ],
@@ -143,5 +268,86 @@
     "github": "https://github.com/bam841",
     "repo": "https://github.com/bam841/Portwebsite",
     "email": "bam841@users.noreply.github.com"
+  },
+  "editorial": {
+    "issue_label": "INDEPENDENT PORTFOLIO",
+    "nameplate": "Bam Zapico",
+    "edition_label": "THE PERSONAL EDITION",
+    "edition_tagline": "A little more than the work.",
+    "portrait_image": "/static/img/JohnAbrahm.jpg",
+    "portrait_caption_left": "FIG. 01  /  SELF-PORTRAIT",
+    "portrait_caption_right": "BAM ZAPICO",
+    "about_marker": "A NOTE FROM ME",
+    "about_lead": "I’m a developer & designer who cares as much about how things work as how they look.",
+    "about_paragraphs": [
+      "I’m John Abrahm Zapico, a Computer Science graduate from National University in the Philippines. I love the early stages of building: asking the right questions, mapping clean data models, and finding the interface that feels effortless.",
+      "This portfolio is a personal edition of the systems, interfaces, and experiments I’ve built—and the engineering decisions that shaped them."
+    ],
+    "about_endnote_left": "FIELD NOTES  /  01",
+    "about_endnote_right": "A SHORT INTRODUCTION"
+  },
+  "recognition": [
+    {
+      "title": "BS Computer Science Capstone & Systems Showcase",
+      "organization": "National University — Philippines",
+      "year": "2024",
+      "detail": "Recognized for full-stack web architecture, relational database design, and interactive UI craftsmanship."
+    }
+  ],
+  "certifications": [
+    {
+      "title": "Intermediate SQL",
+      "issuer": "DataCamp",
+      "date": "Jun 2026",
+      "credential_id": "0fc79f6256bdcf2e1b4351c51c892a9e669bc41",
+      "credential_url": "https://www.datacamp.com/statement-of-accomplishment/course/0fc79f6256bdcf2e1b4351c51c892a9e669bc41",
+      "skills": ["SQL"],
+      "detail": "DataCamp Statement of Accomplishment — SQL querying, filtering, aggregations, and relational analysis."
+    },
+    {
+      "title": "Introduction to Programming Using Python",
+      "issuer": "DataCamp",
+      "date": "Jun 2026",
+      "credential_id": "03e7b22a41f32abc25b5203bf2e58d515b8b0326",
+      "credential_url": "https://www.datacamp.com/statement-of-accomplishment/course/03e7b22a41f32abc25b5203bf2e58d515b8b0326",
+      "skills": ["Python (Programming Language)"],
+      "detail": "DataCamp Statement of Accomplishment — Python programming fundamentals, control flow, and data structures."
+    }
+  ],
+  "resume": {
+    "headline_role": "Creative Full-Stack & UI Developer",
+    "summary": "Computer Science graduate from National University (Philippines) with 4+ years of academic and freelance coding experience building full-stack web applications, RESTful APIs, relational databases, and expressive interactive interfaces.",
+    "website": "github.com/bam841/Portwebsite",
+    "coursework": [
+      "Data Structures & Algorithms",
+      "Object-Oriented Programming (Java & C++)",
+      "Relational Database Systems (PostgreSQL / MariaDB)",
+      "Software Engineering & Web Systems",
+      "Human-Computer Interaction & UI Design"
+    ],
+    "experience_entries": [
+      {
+        "period": "2023 — Present",
+        "role": "Independent Full-Stack Developer",
+        "company": "Freelance & Personal Studio",
+        "location": "Philippines (Remote)",
+        "bullets": [
+          "Designed and engineered interactive web portfolios and client applications using React, Python (Flask), Tailwind CSS, and SQLite/PostgreSQL.",
+          "Built custom 3D CSS workstation simulators, editorial motion transitions, and live GitHub contribution integrations with caching and resilient fallbacks.",
+          "Architected responsive component systems and clean REST APIs deployed seamlessly via Vercel and Docker."
+        ]
+      },
+      {
+        "period": "2020 — 2024",
+        "role": "BS Computer Science — Lead Developer (Academic Projects)",
+        "company": "National University (Philippines)",
+        "location": "Manila, Philippines",
+        "bullets": [
+          "Engineered normalized relational database systems with ACID transaction workflows in PostgreSQL and MariaDB.",
+          "Developed object-oriented software and systems modules in Java and C++ applying core data structures and algorithmic optimization.",
+          "Collaborated across student engineering teams using Git/GitHub workflows, code reviews, and modular documentation."
+        ]
+      }
+    ]
   }
 }
