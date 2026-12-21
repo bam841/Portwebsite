@@ -2,6 +2,27 @@
 /* Bam Zapico Portfolio — Custom Styles & 3D Workstation FX       */
 /* ============================================================== */
 
+/* Cross-Device Touch & Overflow Polish */
+button,
+a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.overflow-x-clip-safe {
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Typography Helpers */
 .font-bebas {
   font-family: 'Bebas Neue', sans-serif;
@@ -181,13 +202,17 @@
               border-radius 0.55s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: height, max-height, border-radius;
   contain: paint;
+  -webkit-overflow-scrolling: touch;
 }
 
 .screen-inner-scroll.is-fullscreen {
   border-radius: 0px !important;
   border: none !important;
   height: 100vh !important;
+  height: 100dvh !important;
   max-height: 100vh !important;
+  max-height: 100dvh !important;
+  overscroll-behavior-y: contain;
 }
 
 /* Stand assembly and hide transition */
@@ -537,6 +562,12 @@
   .paper-stack-sheet,
   .paper-entrance-sheen {
     display: none !important;
+  }
+
+  .album-plate-fade {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
@@ -930,6 +961,92 @@
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================================================== */
+/* Student Journey Photo Album Plate Transition                   */
+/* ============================================================== */
+.album-plate-fade {
+  animation: albumPlateFade 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes albumPlateFade {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================================================== */
+/* Responsive Mobile & Tablet Refinements                         */
+/* ============================================================== */
+@media (max-width: 767px) {
+  .contour-circle-1 {
+    width: 340px;
+    height: 340px;
+    top: -90px;
+    left: -40px;
+  }
+
+  .contour-circle-2 {
+    width: 300px;
+    height: 300px;
+    border-width: 36px;
+    top: 22%;
+    left: 28%;
+  }
+
+  #section-about-monitor {
+    padding: 2.75rem 0;
+  }
+
+  .monitor-viewport {
+    perspective: 900px;
+  }
+
+  .monitor-state-angled {
+    transform: rotateY(-7deg) rotateX(3.5deg) rotateZ(0.6deg) scale(0.985);
+    box-shadow: -16px 20px 42px -10px rgba(0, 0, 0, 0.72), 0 0 48px rgba(255, 94, 14, 0.16);
+  }
+
+  .monitor-state-tilt {
+    transform: rotateY(7deg) rotateX(4.5deg) rotateZ(-0.6deg) scale(0.985);
+    box-shadow: 16px 20px 42px -10px rgba(0, 0, 0, 0.72), 0 0 48px rgba(255, 94, 14, 0.16);
+  }
+
+  .screen-inner-scroll {
+    height: 68svh;
+    min-height: 440px;
+    max-height: 660px;
+  }
+
+  .paper-entrance-stage {
+    perspective: 1100px;
+  }
+
+  .paper-entrance-waiting .paper-sheet-shell {
+    transform: translate3d(0, 42px, 0) rotateX(3.5deg) scale(0.975);
+    border-radius: 14px;
+  }
+
+  .paper-entrance-waiting .paper-stack-sheet-1 {
+    transform: translate3d(-5px, 52px, -24px) rotate(-0.8deg) scale(0.965);
+  }
+
+  .paper-entrance-waiting .paper-stack-sheet-2 {
+    transform: translate3d(6px, 60px, -48px) rotate(0.75deg) scale(0.955);
+  }
+}
+
+@media (hover: none) {
+  .gh-cell:hover {
+    transform: none;
+    outline: none;
   }
 }
 

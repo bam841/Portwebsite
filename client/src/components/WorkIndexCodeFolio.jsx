@@ -137,18 +137,18 @@ export default function WorkIndexCodeFolio({ isClone = false }) {
   });
 
   return (
-    <div className="w-full h-[390px] sm:h-[470px] lg:h-[58vh] lg:min-h-[470px] lg:max-h-[620px] bg-[#181614] border border-[#2F2A25] flex flex-col justify-between text-[#F5F2EC] relative overflow-hidden shadow-[0_22px_45px_-16px_rgba(28,27,24,0.45)]">
+    <div className="w-full min-h-[350px] h-auto sm:h-[470px] lg:h-[58vh] lg:min-h-[470px] lg:max-h-[620px] bg-[#181614] border border-[#2F2A25] flex flex-col justify-between text-[#F5F2EC] relative overflow-hidden shadow-[0_22px_45px_-16px_rgba(28,27,24,0.45)]">
       {/* Subtle Top Editor Chrome / Title Bar */}
-      <div className="flex items-center justify-between px-4 py-3 bg-[#12100E] border-b border-white/10 shrink-0">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 bg-[#12100E] border-b border-white/10 shrink-0 gap-2">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <div className="flex items-center gap-1.5 shrink-0">
             <span className="w-2.5 h-2.5 rounded-full bg-[#C85A4A]" />
             <span className="w-2.5 h-2.5 rounded-full bg-[#E0A96D]" />
             <span className="w-2.5 h-2.5 rounded-full bg-[#6E9C74]" />
           </div>
-          <div className="flex items-center gap-2 px-2.5 py-0.5 rounded bg-[#1F1C19] border border-white/10">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#E07A5F]" />
-            <span className="font-editorial-mono text-[11px] tracking-[0.04em] text-[#F5F2EC]">
+          <div className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-0.5 rounded bg-[#1F1C19] border border-white/10 min-w-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#E07A5F] shrink-0" />
+            <span className="font-editorial-mono text-[10.5px] sm:text-[11px] tracking-[0.04em] text-[#F5F2EC] truncate">
               WorkIndex.java
             </span>
           </div>
@@ -162,7 +162,7 @@ export default function WorkIndexCodeFolio({ isClone = false }) {
             <button
               type="button"
               onClick={handleReplay}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-[#923D32] hover:bg-[#a9483b] text-[#F5F2EC] font-editorial-mono text-[10px] tracking-[0.06em] uppercase transition cursor-pointer border-none"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 sm:py-1 rounded bg-[#923D32] hover:bg-[#a9483b] text-[#F5F2EC] font-editorial-mono text-[10px] tracking-[0.06em] uppercase transition cursor-pointer border-none"
               title="Run WorkIndex.java animation again"
             >
               <span>▶</span>
@@ -173,18 +173,18 @@ export default function WorkIndexCodeFolio({ isClone = false }) {
       </div>
 
       {/* Code Editor Body */}
-      <div className="px-4 sm:px-5 pt-4 pb-2 font-editorial-mono text-[12px] sm:text-[13px] leading-[1.72] overflow-x-auto shrink-0">
+      <div className="px-3 sm:px-5 pt-3.5 sm:pt-4 pb-2 font-editorial-mono text-[11px] sm:text-[13px] leading-[1.68] sm:leading-[1.72] overflow-x-auto shrink-0">
         {renderedLines.map(({ lineIdx, showLine, visibleTokens }) => (
           <div
             key={lineIdx}
-            className={`flex items-start min-h-[22px] ${
-              phase === "typing" && activeCursorLine === lineIdx ? "bg-white/[0.03] -mx-4 sm:-mx-5 px-4 sm:px-5" : ""
+            className={`flex items-start min-h-[20px] sm:min-h-[22px] ${
+              phase === "typing" && activeCursorLine === lineIdx ? "bg-white/[0.03] -mx-3 sm:-mx-5 px-3 sm:px-5" : ""
             }`}
           >
-            <span className="w-6 shrink-0 select-none text-right pr-3 text-[#655D54] text-[11px]">
+            <span className="w-5 sm:w-6 shrink-0 select-none text-right pr-2.5 sm:pr-3 text-[#655D54] text-[10px] sm:text-[11px]">
               {lineIdx + 1}
             </span>
-            <pre className="m-0 whitespace-pre font-editorial-mono text-[11.5px] sm:text-[12.5px]">
+            <pre className="m-0 whitespace-pre font-editorial-mono text-[10.5px] sm:text-[12.5px]">
               {showLine &&
                 visibleTokens.map((tk, idx) => (
                   <span key={idx} className={tk.cls}>
@@ -192,7 +192,7 @@ export default function WorkIndexCodeFolio({ isClone = false }) {
                   </span>
                 ))}
               {phase === "typing" && activeCursorLine === lineIdx && (
-                <span className="inline-block w-[7px] h-[14px] bg-[#E07A5F] align-middle ml-0.5 editor-cursor-blink" />
+                <span className="inline-block w-[6px] sm:w-[7px] h-[13px] sm:h-[14px] bg-[#E07A5F] align-middle ml-0.5 editor-cursor-blink" />
               )}
             </pre>
           </div>
@@ -200,12 +200,12 @@ export default function WorkIndexCodeFolio({ isClone = false }) {
       </div>
 
       {/* Terminal Console & Pop-Out "02 Work index" Output Stage */}
-      <div className="flex-1 flex flex-col justify-between bg-[#12100E] border-t border-white/10 px-4 sm:px-5 pt-3 pb-4 mt-2">
+      <div className="flex-1 flex flex-col justify-between bg-[#12100E] border-t border-white/10 px-3 sm:px-5 pt-3 pb-3.5 sm:pb-4 mt-2">
         {/* Console Status Line */}
         <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/5">
-          <div className="flex items-center gap-2 font-editorial-mono text-[10px] tracking-[0.07em] uppercase">
+          <div className="flex items-center gap-2 font-editorial-mono text-[9.5px] sm:text-[10px] tracking-[0.07em] uppercase">
             <span
-              className={`w-2 h-2 rounded-full ${
+              className={`w-2 h-2 rounded-full shrink-0 ${
                 phase === "output"
                   ? "bg-emerald-400"
                   : phase === "running"
@@ -219,7 +219,7 @@ export default function WorkIndexCodeFolio({ isClone = false }) {
               {phase === "output" && "STDOUT  /  EXIT 0"}
             </span>
           </div>
-          <span className="font-editorial-mono text-[10px] tracking-[0.06em] text-[#6E655B] uppercase">
+          <span className="font-editorial-mono text-[9.5px] sm:text-[10px] tracking-[0.06em] text-[#6E655B] uppercase shrink-0">
             JAVA 21
           </span>
         </div>
@@ -227,41 +227,41 @@ export default function WorkIndexCodeFolio({ isClone = false }) {
         {/* Pop-Out Output Area */}
         <div className="flex-1 flex items-center justify-center py-3">
           {phase !== "output" ? (
-            <div className="w-full font-editorial-mono text-[11px] text-[#8B8277] flex items-center gap-2">
+            <div className="w-full font-editorial-mono text-[10.5px] sm:text-[11px] text-[#8B8277] flex items-center gap-2">
               <span className="text-[#923D32]">$</span>
-              <span>
+              <span className="truncate">
                 {phase === "typing"
                   ? "waiting for main(String[] args)..."
                   : "compiling Portfolio.java → printing stdout..."}
               </span>
-              <span className="inline-block w-1.5 h-3.5 bg-[#923D32] editor-cursor-blink" />
+              <span className="inline-block w-1.5 h-3.5 bg-[#923D32] editor-cursor-blink shrink-0" />
             </div>
           ) : (
             <div
               key={`pop-${runSeed}`}
               className={`${
                 isClone ? "" : "work-index-pop-out"
-              } w-full bg-[#923D32] px-5 py-4 sm:py-5 flex flex-col justify-between text-[#F5F2EC] relative`}
+              } w-full bg-[#923D32] px-4 sm:px-5 py-3.5 sm:py-5 flex flex-col justify-between text-[#F5F2EC] relative`}
             >
-              <div className="flex items-center justify-between font-editorial-mono text-[10px] tracking-[0.08em] text-[#F4DBCC] uppercase pb-2 border-b border-[#B87668]/70">
+              <div className="flex items-center justify-between font-editorial-mono text-[9.5px] sm:text-[10px] tracking-[0.08em] text-[#F4DBCC] uppercase pb-2 border-b border-[#B87668]/70">
                 <span>THE PERSONAL EDITION</span>
                 <span>STDOUT</span>
               </div>
 
-              <div className="flex items-baseline gap-3 sm:gap-4 pt-2 pb-1 select-none flex-wrap">
+              <div className="flex items-baseline gap-2.5 sm:gap-4 pt-2 pb-1 select-none flex-wrap">
                 <span
                   className={`${
                     isClone ? "" : "work-index-word-pop"
-                  } font-editorial font-black text-[58px] sm:text-[74px] lg:text-[84px] leading-[0.86] tracking-[-0.08em]`}
+                  } font-editorial font-black text-[46px] sm:text-[74px] lg:text-[84px] leading-[0.86] tracking-[-0.08em]`}
                   style={!isClone ? { animationDelay: "0.06s" } : undefined}
                 >
                   02
                 </span>
-                <div className="flex items-baseline gap-2 flex-wrap">
+                <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
                   <span
                     className={`${
                       isClone ? "" : "work-index-word-pop"
-                    } font-editorial font-black text-[28px] sm:text-[34px] lg:text-[38px] leading-[1.02] tracking-[-0.04em]`}
+                    } font-editorial font-black text-[24px] sm:text-[34px] lg:text-[38px] leading-[1.02] tracking-[-0.04em]`}
                     style={!isClone ? { animationDelay: "0.16s" } : undefined}
                   >
                     Work
@@ -269,7 +269,7 @@ export default function WorkIndexCodeFolio({ isClone = false }) {
                   <span
                     className={`${
                       isClone ? "" : "work-index-word-pop"
-                    } font-editorial font-black text-[28px] sm:text-[34px] lg:text-[38px] leading-[1.02] tracking-[-0.04em] text-[#F4DBCC]`}
+                    } font-editorial font-black text-[24px] sm:text-[34px] lg:text-[38px] leading-[1.02] tracking-[-0.04em] text-[#F4DBCC]`}
                     style={!isClone ? { animationDelay: "0.28s" } : undefined}
                   >
                     index
@@ -277,7 +277,7 @@ export default function WorkIndexCodeFolio({ isClone = false }) {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between font-editorial-mono text-[10px] tracking-[0.06em] text-[#F5F2EC]/85 uppercase pt-2 border-t border-[#B87668]/70">
+              <div className="flex items-center justify-between font-editorial-mono text-[9.5px] sm:text-[10px] tracking-[0.06em] text-[#F5F2EC]/85 uppercase pt-2 border-t border-[#B87668]/70">
                 <span>INDEPENDENT PORTFOLIO</span>
                 <span>VOL. 01</span>
               </div>

@@ -56,6 +56,7 @@ export default function GitHubActivityDeck({ githubUrl }) {
   const [commitsError, setCommitsError] = useState(false);
 
   const [tooltip, setTooltip] = useState(null); // { text, x, y }
+  const [selectedDayText, setSelectedDayText] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const loadGitHubContributions = useCallback(
@@ -277,19 +278,32 @@ export default function GitHubActivityDeck({ githubUrl }) {
     };
   }, [contribData, selectedYear, availableYears]);
 
-  const handleCellEnter = (e, day) => {
-    const rect = e.currentTarget.getBoundingClientRect();
+  const formatDaySummary = (day) => {
     const dateStr = formatDateLabel(day.date);
     const count = Number(day.count) || 0;
-    const text =
-      count === 0
-        ? `No contributions on ${dateStr}`
-        : `${count} contribution${count === 1 ? "" : "s"} on ${dateStr}`;
+    return count === 0
+      ? `No contributions on ${dateStr}`
+      : `${count} contribution${count === 1 ? "" : "s"} on ${dateStr}`;
+  };
+
+  const handleCellEnter = (e, day) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const text = formatDaySummary(day);
+    const pad = 110;
+    const rawX = rect.left + rect.width / 2;
+    const clampedX =
+      typeof window !== "undefined"
+        ? Math.min(window.innerWidth - pad, Math.max(pad, rawX))
+        : rawX;
     setTooltip({
       text,
-      x: rect.left + rect.width / 2,
-      y: rect.top - 8,
+      x: clampedX,
+      y: Math.max(44, rect.top - 8),
     });
+  };
+
+  const handleCellTap = (day) => {
+    setSelectedDayText(formatDaySummary(day));
   };
 
   const handleCellLeave = () => {
@@ -308,13 +322,13 @@ export default function GitHubActivityDeck({ githubUrl }) {
   return (
     <div
       data-purpose="github-contributions-deck"
-      className="no-print w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 sm:-mt-14 mb-12 relative z-30 domino-item domino-d-deck"
+      className="no-print w-full max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 mt-6 sm:mt-4 md:-mt-12 mb-10 sm:mb-12 relative z-30 domino-item domino-d-deck"
     >
       <div className="gh-heatmap-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-white/10 shadow-2xl relative overflow-hidden transition-all duration-300">
         {/* Top Console Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-white/10 mb-3">
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 pb-3 border-b border-white/10 mb-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+            <div className="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 px-2.5 sm:px-3 py-1 rounded-full">
               <span
                 className={`w-2 h-2 rounded-full ${
                   dataSource === "live"
@@ -333,7 +347,7 @@ export default function GitHubActivityDeck({ githubUrl }) {
             </h3>
           </div>
 
-          <div className="flex items-center gap-2 self-end sm:self-auto flex-wrap">
+          <div className="flex items-center justify-between md:justify-end gap-2 w-full md:w-auto flex-wrap">
             <a
               href={githubUrl || `https://github.com/${username}`}
               target="_blank"
@@ -344,48 +358,65 @@ export default function GitHubActivityDeck({ githubUrl }) {
               <span>@{username}</span>
             </a>
 
-            <div className="flex items-center gap-1 bg-white/5 p-0.5 rounded-lg border border-white/10 text-[10px]">
-              <button
-                type="button"
-                onClick={() => setSelectedYear("last")}
-                className={`px-2.5 py-1 rounded-md transition cursor-pointer border-none ${
-                  selectedYear === "last"
-                    ? "bg-orange-600 text-white font-bold"
-                    : "text-slate-400 hover:text-white bg-transparent"
-                }`}
-              >
-                Last Yr
-              </button>
-              {availableYears.map((yr) => (
+            <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-0.5 sm:gap-1 bg-white/5 p-0.5 rounded-lg border border-white/10 text-[10px]">
                 <button
-                  key={yr}
                   type="button"
-                  onClick={() => setSelectedYear(yr)}
-                  className={`px-2.5 py-1 rounded-md transition cursor-pointer border-none ${
-                    selectedYear === yr
+                  onClick={() => {
+                    setSelectedYear("last");
+                    setSelectedDayText(null);
+                  }}
+                  className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md transition cursor-pointer border-none ${
+                    selectedYear === "last"
                       ? "bg-orange-600 text-white font-bold"
                       : "text-slate-400 hover:text-white bg-transparent"
                   }`}
                 >
-                  {yr}
+                  Last Yr
                 </button>
-              ))}
-            </div>
+                {availableYears.map((yr) => (
+                  <button
+                    key={yr}
+                    type="button"
+                    onClick={() => {
+                      setSelectedYear(yr);
+                      setSelectedDayText(null);
+                    }}
+                    className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-md transition cursor-pointer border-none ${
+                      selectedYear === yr
+                        ? "bg-orange-600 text-white font-bold"
+                        : "text-slate-400 hover:text-white bg-transparent"
+                    }`}
+                  >
+                    {yr}
+                  </button>
+                ))}
+              </div>
 
-            <button
-              type="button"
-              onClick={handleRefresh}
-              disabled={isRefreshing}
-              title="Refresh live GitHub data"
-              className="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xs transition cursor-pointer disabled:opacity-50"
-            >
-              <span className={isRefreshing ? "animate-spin inline-block" : ""}>↻</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleRefresh}
+                disabled={isRefreshing}
+                title="Refresh live GitHub data"
+                aria-label="Refresh live GitHub data"
+                className="w-8 h-8 sm:w-7 sm:h-7 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center text-xs transition cursor-pointer disabled:opacity-50 shrink-0"
+              >
+                <span className={isRefreshing ? "animate-spin inline-block" : ""}>↻</span>
+              </button>
+            </div>
           </div>
         </div>
 
         {/* Real Calendar Matrix Heatmap */}
-        <div className="overflow-x-auto screen-scrollbar py-2">
+        <div className="flex md:hidden items-center justify-between text-[10px] font-mono text-slate-500 mb-1">
+          <span>Tap a square to inspect</span>
+          <span>Swipe →</span>
+        </div>
+        <div
+          className="overflow-x-auto screen-scrollbar py-2 touch-pan-x"
+          style={{ WebkitOverflowScrolling: "touch" }}
+          onScroll={handleCellLeave}
+        >
           <div className="inline-block min-w-[700px]">
             {/* Month Labels */}
             <div className="gh-month-labels relative h-4 ml-8">
@@ -423,6 +454,7 @@ export default function GitHubActivityDeck({ githubUrl }) {
                       className={`gh-cell gh-lvl-${lvl}`}
                       onMouseEnter={(e) => handleCellEnter(e, day)}
                       onMouseLeave={handleCellLeave}
+                      onClick={() => handleCellTap(day)}
                     />
                   );
                 })}
@@ -432,15 +464,17 @@ export default function GitHubActivityDeck({ githubUrl }) {
         </div>
 
         {/* Legend Row */}
-        <div className="flex items-center justify-between text-[10px] text-slate-400 pt-2.5 border-t border-white/10 mt-1">
-          <span className="font-mono text-slate-500">
-            {visibleDays.length > 0
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10px] text-slate-400 pt-2.5 border-t border-white/10 mt-1">
+          <span className="font-mono text-slate-400 sm:text-slate-500">
+            {selectedDayText
+              ? selectedDayText
+              : visibleDays.length > 0
               ? `${formatDateLabel(visibleDays[0].date)} — ${formatDateLabel(
                   visibleDays[visibleDays.length - 1].date
                 )}`
               : "No activity recorded for this range"}
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 self-end sm:self-auto">
             <span>Less</span>
             <div className="gh-cell gh-lvl-0"></div>
             <div className="gh-cell gh-lvl-1"></div>
@@ -455,8 +489,8 @@ export default function GitHubActivityDeck({ githubUrl }) {
         {/* LIVE RECENT COMMITS FEED (REAL GITHUB COMMITS)                 */}
         {/* ============================================================== */}
         <div className="mt-4 pt-3.5 border-t border-white/10">
-          <div className="flex items-center justify-between gap-2 mb-2.5">
-            <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between gap-2 mb-2.5 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-black uppercase tracking-[0.14em] text-orange-400">
                 Recent Commits
               </span>
@@ -493,18 +527,23 @@ export default function GitHubActivityDeck({ githubUrl }) {
                     href={commit.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.06] hover:border-orange-500/30 transition-all"
+                    className="group flex items-start sm:items-center justify-between gap-2.5 sm:gap-3 px-3 py-2.5 sm:py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.07] border border-white/[0.06] hover:border-orange-500/30 transition-all"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-400 border border-orange-500/20 shrink-0">
+                    <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+                      <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-400 border border-orange-500/20 shrink-0 mt-0.5 sm:mt-0">
                         {commit.shortSha}
                       </span>
-                      <span className="text-xs text-slate-200 group-hover:text-white font-medium truncate">
-                        {commit.message || "Update repository"}
-                      </span>
+                      <div className="min-w-0 flex-1">
+                        <span className="text-xs text-slate-200 group-hover:text-white font-medium block truncate">
+                          {commit.message || "Update repository"}
+                        </span>
+                        <span className="sm:hidden text-[10px] font-mono text-slate-500 block truncate mt-0.5">
+                          {commit.repo.replace(`${username}/`, "")}
+                        </span>
+                      </div>
                     </div>
 
-                    <div className="flex items-center gap-2.5 shrink-0 text-[10px] font-mono">
+                    <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 text-[10px] font-mono pt-0.5 sm:pt-0">
                       <span className="hidden sm:inline-block px-2 py-0.5 rounded bg-white/5 text-slate-400">
                         {commit.repo.replace(`${username}/`, "")}
                       </span>

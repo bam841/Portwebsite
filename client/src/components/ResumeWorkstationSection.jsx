@@ -9,7 +9,12 @@ const CV_SECTIONS = [
 ];
 
 export default function ResumeWorkstationSection({ portfolio, onContactClick }) {
-  const [monitorState, setMonitorState] = useState("angled"); // 'angled', 'front', 'tilt'
+  const [monitorState, setMonitorState] = useState(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      return "front";
+    }
+    return "angled";
+  }); // 'angled', 'front', 'tilt'
   const [isMonitorFullscreen, setIsMonitorFullscreen] = useState(false);
   const [activeCvSection, setActiveCvSection] = useState("cv-summary");
 
@@ -112,11 +117,20 @@ export default function ResumeWorkstationSection({ portfolio, onContactClick }) 
   }, [enterFullscreen, exitFullscreen]);
 
   // Ported from static/js/main.js:
-  // 1) Auto-zoom fullscreen after the whole 3D monitor settles on screen (420ms pause)
+  // 1) Auto-zoom fullscreen after the whole 3D monitor settles on screen (desktop fine-pointer only; prevents mobile scroll-hijack)
   // 2) Scroll-out / wheel-up / touch swipe-down / Escape key to smoothly minimize
   useEffect(() => {
     let lastScrollY = window.scrollY;
     let ticking = false;
+
+    const canAutoFullscreen = () => {
+      if (typeof window === "undefined") return false;
+      if (window.innerWidth < 1024) return false;
+      if (window.matchMedia && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        return false;
+      }
+      return true;
+    };
 
     const handleScroll = () => {
       if (isTransitioningRef.current) return;
@@ -132,10 +146,16 @@ export default function ResumeWorkstationSection({ portfolio, onContactClick }) 
             dismissedWhileInViewRef.current = false;
           }
 
-          if (!isFullscreenRef.current && wholeSeen && !dismissedWhileInViewRef.current) {
+          if (
+            canAutoFullscreen() &&
+            !isFullscreenRef.current &&
+            wholeSeen &&
+            !dismissedWhileInViewRef.current
+          ) {
             if (wholePcTimerRef.current === null) {
               wholePcTimerRef.current = setTimeout(() => {
                 if (
+                  canAutoFullscreen() &&
                   !isFullscreenRef.current &&
                   !dismissedWhileInViewRef.current &&
                   isWholePcFullySeen()
@@ -254,7 +274,8 @@ export default function ResumeWorkstationSection({ portfolio, onContactClick }) 
     const container = screenScrollRef.current;
     const target = document.getElementById(sectionId);
     if (container && target) {
-      const topOffset = target.offsetTop - 64;
+      const offset = window.innerWidth < 768 ? 104 : 64;
+      const topOffset = target.offsetTop - offset;
       container.scrollTo({ top: Math.max(0, topOffset), behavior: "smooth" });
     }
   };
@@ -305,40 +326,40 @@ export default function ResumeWorkstationSection({ portfolio, onContactClick }) 
       <div className="relative z-20 w-full flex flex-col items-center justify-center">
         {/* Section Intro & Perspective Controls Bar */}
         <div
-          className={`no-print monitor-intro-bar w-full max-w-7xl mx-auto px-6 sm:px-10 lg:px-12 flex flex-col md:flex-row items-center justify-between gap-6 mb-6 ${
+          className={`no-print monitor-intro-bar w-full max-w-7xl mx-auto px-4 sm:px-10 lg:px-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 sm:gap-6 mb-6 ${
             isMonitorFullscreen ? "is-hidden" : ""
           }`}
         >
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-xs font-bold uppercase tracking-wider mb-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/20 text-orange-400 text-[11px] sm:text-xs font-bold uppercase tracking-wider mb-2">
               <span className="w-2 h-2 rounded-full bg-orange-500 animate-ping"></span>
               <span>Interactive 3D Resume / CV Viewer</span>
             </div>
-            <h2 className="text-3xl md:text-5xl font-black text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-5xl font-black text-white tracking-tight">
               Curriculum Vitae &amp; Resume
             </h2>
-            <p className="text-slate-400 text-sm mt-1 max-w-lg">
+            <p className="text-slate-400 text-xs sm:text-sm mt-1 max-w-lg">
               Explore {profile?.name || "John Abrahm Zapico"}’s complete formal resume inside the workstation display — expand fullscreen or print directly to PDF.
             </p>
           </div>
 
           {/* 3D Perspective Buttons */}
-          <div className="flex items-center gap-2 p-1.5 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 p-1.5 bg-white/5 border border-white/10 rounded-2xl backdrop-blur-md w-full sm:w-auto">
             <button
               type="button"
               onClick={() => handleSetMonitorState("angled")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer border-none ${
+              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all cursor-pointer border-none ${
                 monitorState === "angled"
                   ? "text-white bg-orange-600 shadow-md"
                   : "text-slate-300 hover:text-white hover:bg-white/10 bg-transparent"
               }`}
             >
-              Perspective 3D
+              3D View
             </button>
             <button
               type="button"
               onClick={() => handleSetMonitorState("front")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer border-none ${
+              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all cursor-pointer border-none ${
                 monitorState === "front"
                   ? "text-white bg-orange-600 shadow-md"
                   : "text-slate-300 hover:text-white hover:bg-white/10 bg-transparent"
@@ -349,7 +370,7 @@ export default function ResumeWorkstationSection({ portfolio, onContactClick }) 
             <button
               type="button"
               onClick={() => handleSetMonitorState("tilt")}
-              className={`px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer border-none ${
+              className={`flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all cursor-pointer border-none ${
                 monitorState === "tilt"
                   ? "text-white bg-orange-600 shadow-md"
                   : "text-slate-300 hover:text-white hover:bg-white/10 bg-transparent"
@@ -366,117 +387,142 @@ export default function ResumeWorkstationSection({ portfolio, onContactClick }) 
           id="monitor-container"
           onMouseMove={handleMonitorMouseMove}
           onMouseLeave={handleMonitorMouseLeave}
-          className={`monitor-viewport w-full max-w-[1080px] flex flex-col items-center select-none ${
-            isMonitorFullscreen ? "is-fullscreen" : ""
+          className={`monitor-viewport w-full max-w-[1080px] px-3 sm:px-6 lg:px-8 flex flex-col items-center select-none ${
+            isMonitorFullscreen ? "is-fullscreen !px-0" : ""
           }`}
         >
           {/* The Monitor Unit (Screen + Bezel) */}
           <div
             ref={monitorBoxRef}
             id="monitor-box"
-            className={`monitor-assembly monitor-state-${monitorState} w-full bg-[#0a0a0c] p-3.5 sm:p-4 rounded-[30px] border border-white/15 relative overflow-hidden ${
+            className={`monitor-assembly monitor-state-${monitorState} w-full bg-[#0a0a0c] p-2 sm:p-3.5 md:p-4 rounded-[20px] sm:rounded-[30px] border border-white/15 relative overflow-hidden ${
               isMonitorFullscreen ? "is-fullscreen" : ""
             }`}
           >
             {/* Glass Reflection Sheen */}
-            <div className="no-print absolute inset-0 pointer-events-none bg-gradient-to-tr from-transparent via-white/[0.03] to-white/[0.07] z-30 rounded-[30px]"></div>
+            <div className="no-print absolute inset-0 pointer-events-none bg-gradient-to-tr from-transparent via-white/[0.03] to-white/[0.07] z-30 rounded-[20px] sm:rounded-[30px]"></div>
             {/* Screen Bezel Camera Dot */}
-            <div className="no-print absolute top-2 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-slate-700 ring-1 ring-black z-30"></div>
+            <div className="no-print hidden sm:block absolute top-2 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-slate-700 ring-1 ring-black z-30"></div>
 
             {/* INNER SCREEN DISPLAY */}
             <div
               ref={screenScrollRef}
-              className={`screen-inner-scroll w-full bg-[#f8fafc] text-slate-800 rounded-[22px] overflow-hidden shadow-inner flex flex-col border border-slate-200/90 screen-scrollbar overflow-y-auto select-text ${
-                isMonitorFullscreen ? "is-fullscreen !h-screen !max-h-screen" : ""
+              className={`screen-inner-scroll w-full bg-[#f8fafc] text-slate-800 rounded-[14px] sm:rounded-[22px] overflow-hidden shadow-inner flex flex-col border border-slate-200/90 screen-scrollbar overflow-y-auto select-text ${
+                isMonitorFullscreen ? "is-fullscreen" : ""
               }`}
             >
               {/* Sticky Resume Toolbar Inside Monitor */}
-              <div className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-5 sm:px-6 py-3 flex items-center justify-between gap-3 shadow-sm">
-                <div className="flex items-center gap-5 min-w-0">
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="w-6 h-6 rounded-lg bg-orange-600 flex items-center justify-center text-white text-xs font-black">
-                      CV
-                    </span>
-                    <span className="font-extrabold text-slate-900 tracking-tight text-sm sm:text-base font-sans truncate">
-                      {profile?.name || "John Abrahm Zapico"}
-                    </span>
-                    <span className="hidden lg:inline-block text-[10px] text-slate-400 font-semibold uppercase tracking-wider border-l border-slate-200 pl-2">
-                      Resume.pdf
-                    </span>
+              <div className="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col gap-2 shadow-sm">
+                <div className="flex items-center justify-between gap-2 sm:gap-3">
+                  <div className="flex items-center gap-4 lg:gap-5 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0 shrink-0">
+                      <span className="w-6 h-6 rounded-lg bg-orange-600 flex items-center justify-center text-white text-xs font-black shrink-0">
+                        CV
+                      </span>
+                      <span className="font-extrabold text-slate-900 tracking-tight text-xs sm:text-base font-sans truncate max-w-[130px] sm:max-w-none">
+                        {profile?.name || "John Abrahm Zapico"}
+                      </span>
+                      <span className="hidden lg:inline-block text-[10px] text-slate-400 font-semibold uppercase tracking-wider border-l border-slate-200 pl-2">
+                        Resume.pdf
+                      </span>
+                    </div>
+
+                    <nav className="hidden md:flex items-center gap-4 text-xs font-bold text-slate-500">
+                      {CV_SECTIONS.map((sec) => (
+                        <button
+                          key={sec.id}
+                          type="button"
+                          onClick={() => scrollToCvSection(sec.id)}
+                          className={`cursor-pointer border-none bg-transparent transition py-1 ${
+                            activeCvSection === sec.id
+                              ? "text-orange-600 font-extrabold"
+                              : "text-slate-600 hover:text-orange-600"
+                          }`}
+                        >
+                          {sec.label}
+                        </button>
+                      ))}
+                    </nav>
                   </div>
 
-                  <nav className="hidden md:flex items-center gap-4 text-xs font-bold text-slate-500">
-                    {CV_SECTIONS.map((sec) => (
-                      <button
-                        key={sec.id}
-                        type="button"
-                        onClick={() => scrollToCvSection(sec.id)}
-                        className={`cursor-pointer border-none bg-transparent transition py-1 ${
-                          activeCvSection === sec.id
-                            ? "text-orange-600 font-extrabold"
-                            : "text-slate-600 hover:text-orange-600"
-                        }`}
-                      >
-                        {sec.label}
-                      </button>
-                    ))}
-                  </nav>
-                </div>
+                  <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    {/* Print / Save as PDF */}
+                    <button
+                      type="button"
+                      onClick={handlePrintResume}
+                      className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm cursor-pointer border-none"
+                      title="Print or Save Resume as PDF"
+                      aria-label="Print or Save Resume as PDF"
+                    >
+                      <span>⎙</span>
+                      <span className="hidden sm:inline">Print / PDF</span>
+                    </button>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  {/* Print / Save as PDF */}
-                  <button
-                    type="button"
-                    onClick={handlePrintResume}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition shadow-sm cursor-pointer border-none"
-                    title="Print or Save Resume as PDF"
-                  >
-                    <span>⎙</span>
-                    <span className="hidden sm:inline">Print / PDF</span>
-                  </button>
-
-                  {/* Fullscreen / Minimize Toggle (with ESC hint when fullscreen) */}
-                  <button
-                    type="button"
-                    onClick={toggleFullscreen}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition shadow-sm cursor-pointer border-none ${
-                      isMonitorFullscreen
-                        ? "bg-orange-600 hover:bg-orange-500 text-white"
-                        : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                    }`}
-                    title={isMonitorFullscreen ? "Minimize (ESC)" : "Expand to Fullscreen"}
-                  >
-                    <span>{isMonitorFullscreen ? "⤡" : "⤢"}</span>
-                    <span className="hidden sm:inline">
-                      {isMonitorFullscreen ? "Minimize" : "Fullscreen"}
-                    </span>
-                    {isMonitorFullscreen && (
-                      <span className="hidden sm:inline-block text-[9px] bg-black/20 px-1.5 py-0.5 rounded font-mono">
-                        ESC
+                    {/* Fullscreen / Minimize Toggle (with ESC hint when fullscreen) */}
+                    <button
+                      type="button"
+                      onClick={toggleFullscreen}
+                      className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-bold transition shadow-sm cursor-pointer border-none ${
+                        isMonitorFullscreen
+                          ? "bg-orange-600 hover:bg-orange-500 text-white"
+                          : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                      }`}
+                      title={isMonitorFullscreen ? "Minimize (ESC)" : "Expand to Fullscreen"}
+                      aria-label={isMonitorFullscreen ? "Minimize Resume" : "Expand Resume to Fullscreen"}
+                    >
+                      <span>{isMonitorFullscreen ? "⤡" : "⤢"}</span>
+                      <span className="hidden sm:inline">
+                        {isMonitorFullscreen ? "Minimize" : "Fullscreen"}
                       </span>
-                    )}
-                  </button>
+                      {isMonitorFullscreen && (
+                        <span className="hidden sm:inline-block text-[9px] bg-black/20 px-1.5 py-0.5 rounded font-mono">
+                          ESC
+                        </span>
+                      )}
+                    </button>
 
-                  <button
-                    type="button"
-                    className="bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs px-3.5 py-1.5 rounded-full transition shadow-sm cursor-pointer border-none"
-                    onClick={onContactClick}
-                  >
-                    Contact
-                  </button>
+                    <button
+                      type="button"
+                      className="bg-orange-600 hover:bg-orange-700 text-white font-bold text-[11px] sm:text-xs px-3 sm:px-3.5 py-1.5 rounded-full transition shadow-sm cursor-pointer border-none"
+                      onClick={onContactClick}
+                    >
+                      Contact
+                    </button>
+                  </div>
                 </div>
+
+                {/* Mobile & Small-Tablet Quick Section Jump Strip */}
+                <nav
+                  aria-label="Resume sections"
+                  className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-0.5 -mx-1 px-1 no-scrollbar"
+                >
+                  {CV_SECTIONS.map((sec) => (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() => scrollToCvSection(sec.id)}
+                      className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border ${
+                        activeCvSection === sec.id
+                          ? "bg-orange-600 text-white border-orange-600"
+                          : "bg-slate-100 text-slate-600 border-slate-200/80 hover:border-orange-300"
+                      }`}
+                    >
+                      {sec.label}
+                    </button>
+                  ))}
+                </nav>
               </div>
 
               {/* ====================================================== */}
               {/* PRINTABLE RESUME / CV SHEET                            */}
               {/* ====================================================== */}
               <div id="cv-printable-resume" className="w-full bg-white text-slate-800">
-                <div className="max-w-4xl mx-auto px-6 sm:px-10 md:px-12 py-8 sm:py-10 space-y-8">
+                <div className="max-w-4xl mx-auto px-4 sm:px-10 md:px-12 py-6 sm:py-10 space-y-7 sm:space-y-8">
                   {/* 1. CV HEADER & SUMMARY */}
                   <header id="cv-summary" className="pb-6 border-b-2 border-slate-900">
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6">
-                      <div className="flex items-start gap-4 sm:gap-5">
-                        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-slate-200 shadow-sm shrink-0 bg-slate-900">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5 sm:gap-6">
+                      <div className="flex items-start gap-3.5 sm:gap-5 min-w-0">
+                        <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-slate-200 shadow-sm shrink-0 bg-slate-900">
                           <img
                             alt={profile?.name || "John Abrahm Zapico"}
                             className="w-full h-full object-cover object-top"
@@ -486,29 +532,29 @@ export default function ResumeWorkstationSection({ portfolio, onContactClick }) 
                             }}
                           />
                         </div>
-                        <div>
-                          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-widest text-orange-600 mb-1">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-orange-600 mb-1">
                             <span>Curriculum Vitae</span>
                             <span className="text-slate-300">•</span>
                             <span className="text-emerald-600">
                               {profile?.availability || "Available for Roles"}
                             </span>
                           </div>
-                          <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight uppercase leading-none">
+                          <h1 className="text-xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight uppercase leading-tight sm:leading-none">
                             {profile?.name || "John Abrahm Zapico"}
                           </h1>
-                          <p className="text-sm sm:text-base font-bold text-slate-600 mt-1.5">
+                          <p className="text-xs sm:text-base font-bold text-slate-600 mt-1.5">
                             {resume?.headline_role || profile?.title || "Creative Full-Stack & UI Developer"}
                           </p>
                         </div>
                       </div>
 
                       {/* Contact Details Column */}
-                      <div className="text-xs text-slate-600 space-y-1 sm:text-right font-medium shrink-0">
+                      <div className="text-xs text-slate-600 space-y-1 sm:text-right font-medium min-w-0 sm:shrink-0">
                         <div className="font-semibold text-slate-800">
                           {profile?.location || "National University • Philippines"}
                         </div>
-                        <div>
+                        <div className="break-all sm:break-normal">
                           <a
                             href={`mailto:${socials?.email || "bam841@users.noreply.github.com"}`}
                             className="hover:text-orange-600 transition"
@@ -527,7 +573,7 @@ export default function ResumeWorkstationSection({ portfolio, onContactClick }) 
                           </a>
                         </div>
                         {resume?.website && (
-                          <div className="text-slate-500">{resume.website}</div>
+                          <div className="text-slate-500 break-all sm:break-normal">{resume.website}</div>
                         )}
                       </div>
                     </div>
@@ -839,8 +885,8 @@ export default function ResumeWorkstationSection({ portfolio, onContactClick }) 
             className={`no-print monitor-stand-assembly ${isMonitorFullscreen ? "is-hidden" : ""}`}
             id="monitor-stand"
           >
-            <div className="w-24 h-16 aluminum-metal -mt-2 z-10 shadow-lg"></div>
-            <div className="w-56 h-3 rounded-full aluminum-base z-20"></div>
+            <div className="w-16 sm:w-24 h-10 sm:h-16 aluminum-metal -mt-1.5 sm:-mt-2 z-10 shadow-lg"></div>
+            <div className="w-40 sm:w-56 h-2.5 sm:h-3 rounded-full aluminum-base z-20"></div>
           </div>
         </div>
       </div>

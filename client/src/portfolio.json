@@ -284,7 +284,101 @@
       "This portfolio is a personal edition of the systems, interfaces, and experiments I’ve built—and the engineering decisions that shaped them."
     ],
     "about_endnote_left": "FIELD NOTES  /  01",
-    "about_endnote_right": "A SHORT INTRODUCTION"
+    "about_endnote_right": "A SHORT INTRODUCTION",
+    "student": {
+      "marker": "CHAPTER 01.B  /  ACADEMIC YEARS",
+      "title": "About me as a student",
+      "lead": "My Computer Science years at National University Lipa turned curiosity into leadership, shipped systems, and hackathon wins—shaping how I study, collaborate, and build today.",
+      "institution": "National University",
+      "campus": "NU Lipa • Philippines",
+      "degree": "BS in Computer Science",
+      "period": "2020 — 2024",
+      "quote": "Coding started in the classroom as problem sets and labs, and quickly grew into student leadership, hackathon sprints, and building real systems from scratch.",
+      "stats": [
+        { "value": "NU Lipa", "label": "BS Computer Science" },
+        { "value": "3rd Yr Rep", "label": "CODECS Officer" },
+        { "value": "🏆 Winner", "label": "Mandate402 · x402" },
+        { "value": "Lifelong", "label": "Continuous Learner" }
+      ],
+      "highlights": [
+        {
+          "num": "01",
+          "title": "Campus Leadership — CODECS 3rd Year Rep.",
+          "tag": "NU LIPA · CODECS",
+          "body": "Represented 3rd-year Computer Science students at National University Lipa under CODECS—helping bridge students and faculty while supporting tech events and community growth on campus."
+        },
+        {
+          "num": "02",
+          "title": "Foundations, Databases & Team Systems",
+          "tag": "C++ · JAVA · POSTGRESQL",
+          "body": "Built a strong computer science core through Data Structures, Algorithms, Object-Oriented Programming, and normalized relational database engineering across student capstone projects."
+        },
+        {
+          "num": "03",
+          "title": "Taking Builds to the Stage — Mandate402",
+          "tag": "MORPH · X402 · WINNER",
+          "body": "Brought classroom engineering into live hackathons—building Mandate402 with my team and winning the x402 Agentic Payments track at the Morph × Blockchain4Youth × DvCode event."
+        },
+        {
+          "num": "04",
+          "title": "Always Still a Student at Heart",
+          "tag": "AI/NLP · WEB3 · DATACAMP",
+          "body": "Carrying that campus curiosity forward—exploring deep learning, FinBERT/RoBERTa NLP models, Web3 workshops, DataCamp certifications, and building open tools like OmniDev-CLI for fellow students."
+        }
+      ],
+      "album": [
+        {
+          "id": "codecs-rep",
+          "plate": "01",
+          "step": "Chapter 01 · Campus Leadership",
+          "title": "CODECS 3rd Year Representative",
+          "subtitle": "NU Lipa · Student Leadership",
+          "badge": "NU LIPA · CODECS",
+          "image": "/static/img/codecsrep.jpg",
+          "thumbFit": "contain",
+          "thumbBg": "#1b112b",
+          "thumbPosition": "50% 50%",
+          "caption": "Serving as 3rd Year Representative for CODECS at National University Lipa—representing fellow Computer Science students, organizing campus tech initiatives, and growing as a student leader beyond code.",
+          "metaLeft": "NATIONAL UNIVERSITY LIPA",
+          "metaRight": "3RD YEAR REP.",
+          "tiltClass": "sm:-rotate-[0.9deg]"
+        },
+        {
+          "id": "mandate-win",
+          "plate": "02",
+          "step": "Chapter 02 · Hackathon Milestone",
+          "title": "Mandate402 — x402 Agentic Payments Winner",
+          "subtitle": "Morph × Blockchain4Youth × DvCode",
+          "badge": "🏆 WINNER · MANDATE402",
+          "image": "/static/img/mandate.jpg",
+          "thumbFit": "cover",
+          "thumbBg": "#1C1B18",
+          "thumbPosition": "50% 42%",
+          "caption": "Turning student curiosity into shipped Web3 infrastructure—building Mandate402, a Morph-native governance and treasury control layer for x402 commerce, and taking home the trophy in the x402 Agentic Payments track.",
+          "metaLeft": "MORPH · BLOCKCHAIN4YOUTH · DVCODE",
+          "metaRight": "X402 AGENTIC PAYMENTS",
+          "tiltClass": "sm:rotate-[0.7deg]"
+        },
+        {
+          "id": "mandate-team",
+          "plate": "03",
+          "step": "Chapter 03 · Building Together",
+          "title": "Team Mandate402 On Stage",
+          "subtitle": "Shipping & Celebrating With the Crew",
+          "badge": "TEAM · COMMUNITY",
+          "image": "/static/img/team.jpg",
+          "thumbFit": "cover",
+          "thumbBg": "#1C1B18",
+          "thumbPosition": "50% 25%",
+          "caption": "Standing on stage with the Mandate402 team alongside Morph, Blockchain4Youth, and DvCode organizers—a milestone that captures the friendships, late-night sprints, and collaborative energy of my student journey.",
+          "metaLeft": "HACKATHON STAGE",
+          "metaRight": "TEAM MANDATE402",
+          "tiltClass": "sm:-rotate-[0.6deg]"
+        }
+      ],
+      "endnote_left": "STUDENT RECORD  /  NU LIPA",
+      "endnote_right": "NU LIPA • CODECS • MANDATE402"
+    }
   },
   "recognition": [
     {

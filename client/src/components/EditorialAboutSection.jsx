@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useId } from "react";
 import WorkIndexCodeFolio from "./WorkIndexCodeFolio";
+import StudentJourneyAlbum from "./StudentJourneyAlbum";
 
 const EDITORIAL_TABS = [
   {
@@ -117,7 +118,7 @@ function EditorialSheet({
   isClone = false,
   animateEntrance = false,
 }) {
-  const { profile, projects, pinned_projects, experience, skills, editorial, recognition, certifications } = portfolio || {};
+  const { profile, projects, pinned_projects, experience, skills, editorial, recognition, certifications, resume } = portfolio || {};
   const ink = (delayClass) => (animateEntrance ? `paper-ink-reveal ${delayClass}` : "");
   const photoReveal = animateEntrance ? "paper-photo-reveal" : "";
   const pinnedList = (pinned_projects && pinned_projects.length > 0 ? pinned_projects : projects) || [];
@@ -129,6 +130,53 @@ function EditorialSheet({
   const editionTagline = editorial?.edition_tagline || "A little more than the work.";
   const portraitImage = editorial?.portrait_image || profile?.about_image || "/static/img/JohnAbrahm.jpg";
 
+  const studentData = editorial?.student || {};
+  const studentCoursework = resume?.coursework || [
+    "Data Structures & Algorithms",
+    "Object-Oriented Programming (Java & C++)",
+    "Relational Database Systems (PostgreSQL / MariaDB)",
+    "Software Engineering & Web Systems",
+    "Human-Computer Interaction & UI Design",
+  ];
+  const studentStats = studentData.stats || [
+    { value: "4 Years", label: "Undergraduate CS" },
+    { value: "BS CS", label: "National University" },
+    { value: "Capstone", label: "Systems Showcase" },
+    { value: "Lifelong", label: "Continuous Learner" },
+  ];
+  const studentHighlights = studentData.highlights || [
+    {
+      num: "01",
+      title: "Foundations & First Principles",
+      tag: "C++ · JAVA · DSA",
+      body: "Built a strong computer science core through Data Structures, Algorithms, and Object-Oriented Programming—learning to reason about complexity, clean abstractions, and how systems work under the hood.",
+    },
+    {
+      num: "02",
+      title: "Labs, Databases & Team Collaboration",
+      tag: "POSTGRESQL · GIT · CAPSTONE",
+      body: "Led academic builds and capstone projects across student engineering teams, practicing normalized relational schema design in PostgreSQL and MariaDB alongside Git/GitHub code reviews and modular documentation.",
+    },
+    {
+      num: "03",
+      title: "Blending Theory with Interface Craft",
+      tag: "HCI · UI DESIGN · WEB SYSTEMS",
+      body: "Paired Human-Computer Interaction and Web Systems coursework with late-night front-end experimentation—turning class assignments into responsive, expressive digital products.",
+    },
+    {
+      num: "04",
+      title: "Still a Student at Heart",
+      tag: "AI/NLP · WEB3 · DATACAMP",
+      body: "Carried that campus curiosity beyond graduation—exploring deep learning, FinBERT/RoBERTa NLP models, Web3 workshops, DataCamp certifications, and building open tools like OmniDev-CLI for fellow students.",
+    },
+  ];
+
+  const scrollToStudentSection = () => {
+    if (isClone) return;
+    const el = document.getElementById("about-as-a-student");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const freelanceExp = experience?.find((e) => e.role?.toLowerCase().includes("developer")) || experience?.[1] || experience?.[0];
   const educationExp = experience?.find((e) => e.role?.toLowerCase().includes("bs") || e.company?.toLowerCase().includes("university")) || experience?.[0];
   const topRecognition = recognition?.[0];
@@ -138,32 +186,36 @@ function EditorialSheet({
   const backendList = skills?.backend?.map((s) => s.name).join(", ") || "Python / Flask, REST APIs, PostgreSQL, MariaDB, SQLite, Git";
 
   return (
-    <div className="editorial-paper-surface w-full min-h-screen px-6 sm:px-10 lg:px-16 xl:px-20 pt-7 sm:pt-9 pb-6 sm:pb-8 flex flex-col justify-between text-[#1C1B18]">
+    <div
+      className={`editorial-paper-surface w-full ${
+        isClone ? "min-h-full" : "min-h-screen"
+      } px-4 sm:px-10 lg:px-16 xl:px-20 pt-5 sm:pt-9 pb-6 sm:pb-8 flex flex-col justify-between text-[#1C1B18]`}
+    >
       {/* ====================================================== */}
       {/* TOP: PORTFOLIO MASTHEAD + 4-BUTTON NAVIGATION STRIP    */}
       {/* ====================================================== */}
       <div>
-        <div className={`flex flex-col gap-[13px] ${ink("paper-ink-d-1")}`}>
-          <div className="flex items-center justify-between gap-4">
-            <span className="font-editorial-mono font-medium text-[11px] sm:text-[13px] leading-[18px] tracking-[0.09em] text-[#1C1B18] uppercase">
+        <div className={`flex flex-col gap-[10px] sm:gap-[13px] ${ink("paper-ink-d-1")}`}>
+          <div className="flex items-center justify-between gap-x-3 gap-y-1 flex-wrap">
+            <span className="font-editorial-mono font-medium text-[10px] sm:text-[13px] leading-[16px] sm:leading-[18px] tracking-[0.09em] text-[#1C1B18] uppercase">
               {issueLabel}
             </span>
-            <span className="font-editorial-mono font-medium text-[11px] sm:text-[13px] leading-[18px] tracking-[0.09em] text-[#923D32] uppercase">
+            <span className="font-editorial-mono font-medium text-[10px] sm:text-[13px] leading-[16px] sm:leading-[18px] tracking-[0.09em] text-[#923D32] uppercase">
               {currentTab.issueTag}
             </span>
           </div>
 
           <div className="w-full h-px bg-[#B8B0A4]" />
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <h2 className="font-editorial font-black text-[52px] sm:text-[84px] md:text-[104px] lg:text-[124px] xl:text-[136px] leading-[0.96] tracking-[-0.045em] text-[#1C1B18] m-0 select-none">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 md:gap-4">
+            <h2 className="font-editorial font-black text-[42px] sm:text-[74px] md:text-[96px] lg:text-[120px] xl:text-[136px] leading-[0.96] tracking-[-0.045em] text-[#1C1B18] m-0 select-none">
               {nameplate}
             </h2>
-            <div className="flex flex-col md:items-end pb-1 md:pb-[16px] gap-[6px]">
-              <span className="font-editorial-mono font-medium text-[11px] sm:text-[12px] leading-[17px] tracking-[0.06em] text-[#504C45] uppercase">
+            <div className="flex flex-col md:items-end pb-1 md:pb-[16px] gap-[4px] sm:gap-[6px]">
+              <span className="font-editorial-mono font-medium text-[10px] sm:text-[12px] leading-[16px] sm:leading-[17px] tracking-[0.06em] text-[#504C45] uppercase">
                 {editionLabel}
               </span>
-              <span className="font-editorial-serif italic font-normal text-[16px] sm:text-[18px] leading-[24px] text-[#504C45]">
+              <span className="font-editorial-serif italic font-normal text-[15px] sm:text-[18px] leading-[22px] sm:leading-[24px] text-[#504C45]">
                 {editionTagline}
               </span>
             </div>
@@ -175,7 +227,7 @@ function EditorialSheet({
         {/* 4-Button Editorial Navigation Strip */}
         <nav
           aria-label="Editorial portfolio sections"
-          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[10px] pt-[16px] pb-[3px] ${ink("paper-ink-d-2")}`}
+          className={`grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-[10px] pt-[14px] sm:pt-[16px] pb-[3px] ${ink("paper-ink-d-2")}`}
         >
           {EDITORIAL_TABS.map((tab) => {
             const isActive = tab.id === pageId;
@@ -207,17 +259,17 @@ function EditorialSheet({
                 type="button"
                 disabled={isClone}
                 onClick={() => !isClone && onSelectPage(tab.id)}
-                className={`w-full flex items-center gap-[8px] px-[14px] py-[13px] border text-left transition-all duration-200 cursor-pointer group ${containerClasses}`}
+                className={`w-full min-h-[44px] flex items-center gap-1.5 sm:gap-[8px] px-2.5 sm:px-[14px] py-2.5 sm:py-[13px] border text-left transition-all duration-200 cursor-pointer group ${containerClasses}`}
                 aria-current={isActive ? "page" : undefined}
               >
-                <span className={`font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.04em] shrink-0 ${indexClasses}`}>
+                <span className={`font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.04em] shrink-0 ${indexClasses}`}>
                   {tab.num}
                 </span>
-                <span className={`font-editorial font-semibold text-[14px] sm:text-[15px] leading-[20px] flex-1 truncate ${labelClasses}`}>
+                <span className={`font-editorial font-semibold text-[12px] sm:text-[15px] leading-[17px] sm:leading-[20px] flex-1 truncate ${labelClasses}`}>
                   {tab.label}
                 </span>
                 <span
-                  className={`font-editorial font-black text-[16px] leading-[20px] shrink-0 transition-transform duration-200 ${
+                  className={`font-editorial font-black text-[14px] sm:text-[16px] leading-[18px] sm:leading-[20px] shrink-0 transition-transform duration-200 ${
                     !isActive ? "group-hover:translate-x-0.5 group-hover:-translate-y-0.5" : ""
                   } ${arrowClasses}`}
                 >
@@ -232,13 +284,13 @@ function EditorialSheet({
       {/* ====================================================== */}
       {/* MIDDLE: MAIN TWO-COLUMN EDITORIAL BODY (FILLS HEIGHT)  */}
       {/* ====================================================== */}
-      <div className="flex-1 flex flex-col lg:flex-row items-stretch lg:items-center gap-8 lg:gap-14 xl:gap-20 py-7 sm:py-9">
+      <div className="flex-1 flex flex-col lg:flex-row items-stretch lg:items-center gap-7 sm:gap-8 lg:gap-14 xl:gap-20 py-6 sm:py-9">
         {/* PAGE 01: ABOUT ME */}
         {pageId === "about" && (
           <>
             {/* Portrait Column */}
             <div className="w-full lg:w-[40%] xl:w-[42%] lg:max-w-[580px] lg:shrink-0 flex flex-col gap-[10px]">
-              <div className={`w-full h-[380px] sm:h-[460px] lg:h-[58vh] lg:min-h-[460px] lg:max-h-[620px] bg-[#F3EBDB] border border-[#B8B0A4] overflow-hidden relative ${photoReveal}`}>
+              <div className={`w-full h-[320px] sm:h-[440px] lg:h-[58vh] lg:min-h-[460px] lg:max-h-[620px] bg-[#F3EBDB] border border-[#B8B0A4] overflow-hidden relative ${photoReveal}`}>
                 <img
                   src={portraitImage}
                   alt={`${profile?.name || "Bam Zapico"} portrait`}
@@ -248,11 +300,11 @@ function EditorialSheet({
                   }}
                 />
               </div>
-              <div className={`flex items-center justify-between gap-2 ${ink("paper-ink-d-4")}`}>
-                <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
+              <div className={`flex items-center justify-between gap-2 flex-wrap ${ink("paper-ink-d-4")}`}>
+                <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
                   {editorial?.portrait_caption_left || "FIG. 01  /  SELF-PORTRAIT"}
                 </span>
-                <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.05em] text-[#923D32] uppercase">
+                <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.05em] text-[#923D32] uppercase">
                   {editorial?.portrait_caption_right || "BAM ZAPICO"}
                 </span>
               </div>
@@ -263,26 +315,26 @@ function EditorialSheet({
               <div>
                 <div className={`flex items-center gap-[11px] ${ink("paper-ink-d-3")}`}>
                   <span className="inline-block w-[21px] h-px bg-[#923D32]" />
-                  <span className="font-editorial-mono font-medium text-[12px] leading-[17px] tracking-[0.09em] text-[#923D32] uppercase">
+                  <span className="font-editorial-mono font-medium text-[11px] sm:text-[12px] leading-[17px] tracking-[0.09em] text-[#923D32] uppercase">
                     {editorial?.about_marker || "A NOTE FROM ME"}
                   </span>
                 </div>
 
-                <div className={`pt-[14px] pb-[18px] ${ink("paper-ink-d-3")}`}>
-                  <h3 className="font-editorial font-black text-[52px] sm:text-[70px] lg:text-[85px] leading-[1.05] tracking-[-0.045em] text-[#1C1B18] m-0">
+                <div className={`pt-[10px] sm:pt-[14px] pb-[14px] sm:pb-[18px] ${ink("paper-ink-d-3")}`}>
+                  <h3 className="font-editorial font-black text-[40px] sm:text-[66px] lg:text-[85px] leading-[1.05] tracking-[-0.045em] text-[#1C1B18] m-0">
                     About me
                   </h3>
                 </div>
 
-                <div className={`flex flex-col gap-[20px] ${ink("paper-ink-d-4")}`}>
-                  <p className="font-editorial-serif font-normal text-[22px] sm:text-[26px] lg:text-[29px] leading-[1.28] tracking-[-0.02em] text-[#1C1B18] m-0">
+                <div className={`flex flex-col gap-[16px] sm:gap-[20px] ${ink("paper-ink-d-4")}`}>
+                  <p className="font-editorial-serif font-normal text-[19px] sm:text-[26px] lg:text-[29px] leading-[1.3] sm:leading-[1.28] tracking-[-0.02em] text-[#1C1B18] m-0">
                     {editorial?.about_lead ||
                       "I’m a developer & designer who cares as much about how things work as how they look."}
                   </p>
                   {(editorial?.about_paragraphs || [profile?.bio]).map((para, idx) => (
                     <p
                       key={idx}
-                      className="font-editorial-serif font-normal text-[17px] sm:text-[19px] leading-[1.52] text-[#504C45] m-0"
+                      className="font-editorial-serif font-normal text-[15.5px] sm:text-[19px] leading-[1.55] sm:leading-[1.52] text-[#504C45] m-0"
                     >
                       {para}
                     </p>
@@ -290,15 +342,26 @@ function EditorialSheet({
                 </div>
               </div>
 
-              <div className={`pt-[23px] flex flex-col gap-[12px] mt-6 ${ink("paper-ink-d-5")}`}>
+              <div className={`pt-[20px] sm:pt-[23px] flex flex-col gap-[12px] mt-5 sm:mt-6 ${ink("paper-ink-d-5")}`}>
                 <div className="w-full h-px bg-[#B8B0A4]" />
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.06em] text-[#923D32] uppercase">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.06em] text-[#923D32] uppercase">
                     {editorial?.about_endnote_left || "FIELD NOTES  /  01"}
                   </span>
-                  <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.06em] text-[#504C45] uppercase">
-                    {editorial?.about_endnote_right || "A SHORT INTRODUCTION"}
-                  </span>
+                  {!isClone ? (
+                    <button
+                      type="button"
+                      onClick={scrollToStudentSection}
+                      className="inline-flex items-center gap-1.5 font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.06em] text-[#1C1B18] hover:text-[#923D32] uppercase bg-transparent border-none p-0 cursor-pointer transition group"
+                    >
+                      <span>Read: As a Student</span>
+                      <span className="transition-transform duration-200 group-hover:translate-y-0.5">↓</span>
+                    </button>
+                  ) : (
+                    <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.06em] text-[#504C45] uppercase">
+                      {editorial?.about_endnote_right || "A SHORT INTRODUCTION"}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -343,12 +406,12 @@ function EditorialSheet({
               </div>
 
               <div className="pt-[12px] pb-[10px]">
-                <h3 className="font-editorial font-black text-[40px] sm:text-[52px] lg:text-[62px] leading-[1.06] tracking-[-0.05em] text-[#1C1B18] m-0">
+                <h3 className="font-editorial font-black text-[34px] sm:text-[52px] lg:text-[62px] leading-[1.06] tracking-[-0.05em] text-[#1C1B18] m-0">
                   My Personal Works
                 </h3>
               </div>
 
-              <p className="font-editorial-serif font-normal text-[18px] sm:text-[22px] leading-[1.28] tracking-[-0.01em] text-[#1C1B18] m-0">
+              <p className="font-editorial-serif font-normal text-[16.5px] sm:text-[22px] leading-[1.32] sm:leading-[1.28] tracking-[-0.01em] text-[#1C1B18] m-0">
                 Pinned repositories from my GitHub—spanning Web3 governance, AI developer tools, and machine learning.
               </p>
 
@@ -438,9 +501,9 @@ function EditorialSheet({
           <>
             {/* Illustrated Folio Cover (Charcoal #25221D) */}
             <div className="w-full lg:w-[40%] xl:w-[42%] lg:max-w-[580px] lg:shrink-0 flex flex-col gap-[10px]">
-              <div className="w-full h-[360px] sm:h-[460px] lg:h-[58vh] lg:min-h-[460px] lg:max-h-[620px] bg-[#25221D] p-[26px] pb-[24px] flex flex-col justify-between text-[#F5F2EC]">
-                <div className="flex flex-col gap-[12px]">
-                  <div className="flex items-center justify-between font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.07em] uppercase">
+              <div className="w-full h-[270px] sm:h-[420px] lg:h-[58vh] lg:min-h-[460px] lg:max-h-[620px] bg-[#25221D] p-5 sm:p-[26px] pb-5 sm:pb-[24px] flex flex-col justify-between text-[#F5F2EC]">
+                <div className="flex flex-col gap-[10px] sm:gap-[12px]">
+                  <div className="flex items-center justify-between font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.07em] uppercase">
                     <span>THE PERSONAL EDITION</span>
                     <span>NO. 03</span>
                   </div>
@@ -448,27 +511,27 @@ function EditorialSheet({
                 </div>
 
                 <div className="flex flex-col select-none">
-                  <span className="font-editorial font-black text-[120px] sm:text-[160px] lg:text-[184px] leading-[0.85] tracking-[-0.08em]">
+                  <span className="font-editorial font-black text-[92px] sm:text-[152px] lg:text-[184px] leading-[0.85] tracking-[-0.08em]">
                     03
                   </span>
-                  <span className="font-editorial font-black text-[34px] sm:text-[42px] lg:text-[48px] leading-[1.15] tracking-[-0.04em] mt-2">
+                  <span className="font-editorial font-black text-[28px] sm:text-[42px] lg:text-[48px] leading-[1.15] tracking-[-0.04em] mt-2">
                     Career record
                   </span>
                 </div>
 
-                <div className="flex flex-col gap-[12px]">
+                <div className="flex flex-col gap-[10px] sm:gap-[12px]">
                   <div className="w-full h-px bg-[#686057]" />
-                  <div className="flex items-center justify-between font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.06em] uppercase">
+                  <div className="flex items-center justify-between font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.06em] uppercase">
                     <span>INDEPENDENT PORTFOLIO</span>
                     <span>VOL. 01</span>
                   </div>
                 </div>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
                   FIG. 03  /  CREDENTIALS INDEX
                 </span>
-                <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.05em] text-[#923D32] uppercase">
+                <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.05em] text-[#923D32] uppercase">
                   FIELD NOTES
                 </span>
               </div>
@@ -478,37 +541,37 @@ function EditorialSheet({
             <div className="flex-1 flex flex-col justify-center">
               <div className="flex items-center gap-[11px]">
                 <span className="inline-block w-[21px] h-px bg-[#923D32]" />
-                <span className="font-editorial-mono font-medium text-[12px] leading-[17px] tracking-[0.09em] text-[#923D32] uppercase">
+                <span className="font-editorial-mono font-medium text-[11px] sm:text-[12px] leading-[17px] tracking-[0.09em] text-[#923D32] uppercase">
                   BACKGROUND
                 </span>
               </div>
 
-              <div className="pt-[14px] pb-[13px]">
-                <h3 className="font-editorial font-black text-[42px] sm:text-[56px] lg:text-[67px] leading-[1.08] tracking-[-0.05em] text-[#1C1B18] m-0">
+              <div className="pt-[12px] sm:pt-[14px] pb-[10px] sm:pb-[13px]">
+                <h3 className="font-editorial font-black text-[34px] sm:text-[56px] lg:text-[67px] leading-[1.08] tracking-[-0.05em] text-[#1C1B18] m-0">
                   My Credentials
                 </h3>
               </div>
 
-              <p className="font-editorial-serif font-normal text-[20px] sm:text-[25px] leading-[1.28] tracking-[-0.01em] text-[#1C1B18] m-0">
+              <p className="font-editorial-serif font-normal text-[17px] sm:text-[25px] leading-[1.32] sm:leading-[1.28] tracking-[-0.01em] text-[#1C1B18] m-0">
                 The experience and education behind the way I work.
               </p>
 
-              <div className="pt-[24px] flex flex-col">
+              <div className="pt-[20px] sm:pt-[24px] flex flex-col">
                 {/* 01 Experience */}
-                <div className="border-t border-[#B8B0A4] py-[14px] flex items-start gap-[16px]">
-                  <span className="font-editorial-mono font-medium text-[11px] leading-[27px] tracking-[0.06em] text-[#923D32] w-[24px] shrink-0">
+                <div className="border-t border-[#B8B0A4] py-[14px] flex items-start gap-3 sm:gap-[16px]">
+                  <span className="font-editorial-mono font-medium text-[11px] leading-[24px] sm:leading-[27px] tracking-[0.06em] text-[#923D32] w-[20px] sm:w-[24px] shrink-0">
                     01
                   </span>
-                  <div className="flex-1 flex flex-col gap-[3px]">
+                  <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
                     <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                      <h4 className="font-editorial font-black text-[19px] leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
+                      <h4 className="font-editorial font-black text-[17px] sm:text-[19px] leading-[22px] sm:leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
                         Experience — {freelanceExp?.role || "Independent Full-Stack Developer"}
                       </h4>
                       <span className="font-editorial-mono text-[11px] tracking-[0.05em] text-[#923D32] uppercase">
                         {freelanceExp?.period || "2023 — Present"}
                       </span>
                     </div>
-                    <p className="font-editorial-serif font-normal text-[16px] leading-[22px] text-[#504C45] m-0">
+                    <p className="font-editorial-serif font-normal text-[15px] sm:text-[16px] leading-[22px] text-[#504C45] m-0">
                       {freelanceExp?.company ? `${freelanceExp.company}. ` : ""}
                       {freelanceExp?.description ||
                         "Designing and developing bespoke web solutions, portfolio showcases, and backend services with Python, JavaScript, and SQL."}
@@ -517,40 +580,40 @@ function EditorialSheet({
                 </div>
 
                 {/* 02 Education */}
-                <div className="border-t border-[#B8B0A4] py-[14px] flex items-start gap-[16px]">
-                  <span className="font-editorial-mono font-medium text-[11px] leading-[27px] tracking-[0.06em] text-[#923D32] w-[24px] shrink-0">
+                <div className="border-t border-[#B8B0A4] py-[14px] flex items-start gap-3 sm:gap-[16px]">
+                  <span className="font-editorial-mono font-medium text-[11px] leading-[24px] sm:leading-[27px] tracking-[0.06em] text-[#923D32] w-[20px] sm:w-[24px] shrink-0">
                     02
                   </span>
-                  <div className="flex-1 flex flex-col gap-[3px]">
+                  <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
                     <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                      <h4 className="font-editorial font-black text-[19px] leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
+                      <h4 className="font-editorial font-black text-[17px] sm:text-[19px] leading-[22px] sm:leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
                         Education — {educationExp?.role || "BS in Computer Science"}
                       </h4>
                       <span className="font-editorial-mono text-[11px] tracking-[0.05em] text-[#923D32] uppercase">
                         {educationExp?.period || "2020 — 2024"}
                       </span>
                     </div>
-                    <p className="font-editorial-serif font-normal text-[16px] leading-[22px] text-[#504C45] m-0">
+                    <p className="font-editorial-serif font-normal text-[15px] sm:text-[16px] leading-[22px] text-[#504C45] m-0">
                       {educationExp?.company || "National University (Philippines)"}. {educationExp?.description}
                     </p>
                   </div>
                 </div>
 
                 {/* 03 Recognition */}
-                <div className="border-t border-b border-[#B8B0A4] py-[14px] flex items-start gap-[16px]">
-                  <span className="font-editorial-mono font-medium text-[11px] leading-[27px] tracking-[0.06em] text-[#923D32] w-[24px] shrink-0">
+                <div className="border-t border-b border-[#B8B0A4] py-[14px] flex items-start gap-3 sm:gap-[16px]">
+                  <span className="font-editorial-mono font-medium text-[11px] leading-[24px] sm:leading-[27px] tracking-[0.06em] text-[#923D32] w-[20px] sm:w-[24px] shrink-0">
                     03
                   </span>
-                  <div className="flex-1 flex flex-col gap-[3px]">
+                  <div className="flex-1 min-w-0 flex flex-col gap-[3px]">
                     <div className="flex items-baseline justify-between gap-2 flex-wrap">
-                      <h4 className="font-editorial font-black text-[19px] leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
+                      <h4 className="font-editorial font-black text-[17px] sm:text-[19px] leading-[22px] sm:leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
                         Recognition — {topRecognition?.title || "CS Systems & Capstone Showcase"}
                       </h4>
                       <span className="font-editorial-mono text-[11px] tracking-[0.05em] text-[#923D32] uppercase">
                         {topRecognition?.year || "2024"}
                       </span>
                     </div>
-                    <p className="font-editorial-serif font-normal text-[16px] leading-[22px] text-[#504C45] m-0">
+                    <p className="font-editorial-serif font-normal text-[15px] sm:text-[16px] leading-[22px] text-[#504C45] m-0">
                       {topRecognition?.organization ? `${topRecognition.organization}. ` : ""}
                       {topRecognition?.detail ||
                         "Recognized for full-stack architecture, relational database engineering, and polished UI craftsmanship."}
@@ -567,9 +630,9 @@ function EditorialSheet({
           <>
             {/* Illustrated Folio Cover (Warm Sand #E5DCCB) */}
             <div className="w-full lg:w-[40%] xl:w-[42%] lg:max-w-[580px] lg:shrink-0 flex flex-col gap-[10px]">
-              <div className="w-full h-[360px] sm:h-[460px] lg:h-[58vh] lg:min-h-[460px] lg:max-h-[620px] bg-[#E5DCCB] p-[26px] pb-[24px] flex flex-col justify-between text-[#251E18]">
-                <div className="flex flex-col gap-[12px]">
-                  <div className="flex items-center justify-between font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.07em] uppercase">
+              <div className="w-full h-[270px] sm:h-[420px] lg:h-[58vh] lg:min-h-[460px] lg:max-h-[620px] bg-[#E5DCCB] p-5 sm:p-[26px] pb-5 sm:pb-[24px] flex flex-col justify-between text-[#251E18]">
+                <div className="flex flex-col gap-[10px] sm:gap-[12px]">
+                  <div className="flex items-center justify-between font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.07em] uppercase">
                     <span>THE PERSONAL EDITION</span>
                     <span>NO. 04</span>
                   </div>
@@ -577,27 +640,27 @@ function EditorialSheet({
                 </div>
 
                 <div className="flex flex-col select-none">
-                  <span className="font-editorial font-black text-[120px] sm:text-[160px] lg:text-[184px] leading-[0.85] tracking-[-0.08em]">
+                  <span className="font-editorial font-black text-[92px] sm:text-[152px] lg:text-[184px] leading-[0.85] tracking-[-0.08em]">
                     04
                   </span>
-                  <span className="font-editorial font-black text-[34px] sm:text-[42px] lg:text-[48px] leading-[1.15] tracking-[-0.04em] mt-2">
+                  <span className="font-editorial font-black text-[28px] sm:text-[42px] lg:text-[48px] leading-[1.15] tracking-[-0.04em] mt-2">
                     Practice notes
                   </span>
                 </div>
 
-                <div className="flex flex-col gap-[12px]">
+                <div className="flex flex-col gap-[10px] sm:gap-[12px]">
                   <div className="w-full h-px bg-[#A39583]" />
-                  <div className="flex items-center justify-between font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.06em] uppercase">
+                  <div className="flex items-center justify-between font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.06em] uppercase">
                     <span>INDEPENDENT PORTFOLIO</span>
                     <span>VOL. 01</span>
                   </div>
                 </div>
               </div>
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
                   FIG. 04  /  PRACTICE INDEX
                 </span>
-                <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.05em] text-[#923D32] uppercase">
+                <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.05em] text-[#923D32] uppercase">
                   FIELD NOTES
                 </span>
               </div>
@@ -607,61 +670,61 @@ function EditorialSheet({
             <div className="flex-1 flex flex-col justify-center">
               <div className="flex items-center gap-[11px]">
                 <span className="inline-block w-[21px] h-px bg-[#923D32]" />
-                <span className="font-editorial-mono font-medium text-[12px] leading-[17px] tracking-[0.09em] text-[#923D32] uppercase">
+                <span className="font-editorial-mono font-medium text-[11px] sm:text-[12px] leading-[17px] tracking-[0.09em] text-[#923D32] uppercase">
                   TOOLKIT
                 </span>
               </div>
 
-              <div className="pt-[14px] pb-[13px]">
-                <h3 className="font-editorial font-black text-[42px] sm:text-[58px] lg:text-[69px] leading-[1.0] tracking-[-0.05em] text-[#1C1B18] m-0">
+              <div className="pt-[12px] sm:pt-[14px] pb-[10px] sm:pb-[13px]">
+                <h3 className="font-editorial font-black text-[34px] sm:text-[56px] lg:text-[69px] leading-[1.02] tracking-[-0.05em] text-[#1C1B18] m-0">
                   Skills and
                   <br />
                   Certifications
                 </h3>
               </div>
 
-              <p className="font-editorial-serif font-normal text-[20px] sm:text-[25px] leading-[1.28] tracking-[-0.01em] text-[#1C1B18] m-0">
+              <p className="font-editorial-serif font-normal text-[17px] sm:text-[25px] leading-[1.32] sm:leading-[1.28] tracking-[-0.01em] text-[#1C1B18] m-0">
                 The methods I work with, the tools I use, and what I’ve studied.
               </p>
 
               <div className="pt-[15px] flex flex-col">
                 {/* 01 Design & Front-End Skills */}
-                <div className="border-t border-[#B8B0A4] py-[11px] flex items-start gap-[16px]">
-                  <span className="font-editorial-mono font-medium text-[11px] leading-[27px] tracking-[0.06em] text-[#923D32] w-[24px] shrink-0">
+                <div className="border-t border-[#B8B0A4] py-[11px] flex items-start gap-3 sm:gap-[16px]">
+                  <span className="font-editorial-mono font-medium text-[11px] leading-[24px] sm:leading-[27px] tracking-[0.06em] text-[#923D32] w-[20px] sm:w-[24px] shrink-0">
                     01
                   </span>
-                  <div className="flex-1 flex flex-col gap-[2px]">
-                    <h4 className="font-editorial font-black text-[19px] leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
+                  <div className="flex-1 min-w-0 flex flex-col gap-[2px]">
+                    <h4 className="font-editorial font-black text-[17px] sm:text-[19px] leading-[22px] sm:leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
                       Design &amp; UI Skills
                     </h4>
-                    <p className="font-editorial-serif font-normal text-[16px] leading-[22px] text-[#504C45] m-0">
+                    <p className="font-editorial-serif font-normal text-[15px] sm:text-[16px] leading-[22px] text-[#504C45] m-0">
                       {frontendList}
                     </p>
                   </div>
                 </div>
 
                 {/* 02 Tools & Languages */}
-                <div className="border-t border-[#B8B0A4] py-[11px] flex items-start gap-[16px]">
-                  <span className="font-editorial-mono font-medium text-[11px] leading-[27px] tracking-[0.06em] text-[#923D32] w-[24px] shrink-0">
+                <div className="border-t border-[#B8B0A4] py-[11px] flex items-start gap-3 sm:gap-[16px]">
+                  <span className="font-editorial-mono font-medium text-[11px] leading-[24px] sm:leading-[27px] tracking-[0.06em] text-[#923D32] w-[20px] sm:w-[24px] shrink-0">
                     02
                   </span>
-                  <div className="flex-1 flex flex-col gap-[2px]">
-                    <h4 className="font-editorial font-black text-[19px] leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
+                  <div className="flex-1 min-w-0 flex flex-col gap-[2px]">
+                    <h4 className="font-editorial font-black text-[17px] sm:text-[19px] leading-[22px] sm:leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
                       Languages &amp; Backend Tools
                     </h4>
-                    <p className="font-editorial-serif font-normal text-[16px] leading-[22px] text-[#504C45] m-0">
+                    <p className="font-editorial-serif font-normal text-[15px] sm:text-[16px] leading-[22px] text-[#504C45] m-0">
                       {langList} • {backendList}
                     </p>
                   </div>
                 </div>
 
                 {/* 03 Certifications */}
-                <div className="border-t border-b border-[#B8B0A4] py-[13px] flex items-start gap-[16px]">
-                  <span className="font-editorial-mono font-medium text-[11px] leading-[27px] tracking-[0.06em] text-[#923D32] w-[24px] shrink-0">
+                <div className="border-t border-b border-[#B8B0A4] py-[13px] flex items-start gap-3 sm:gap-[16px]">
+                  <span className="font-editorial-mono font-medium text-[11px] leading-[24px] sm:leading-[27px] tracking-[0.06em] text-[#923D32] w-[20px] sm:w-[24px] shrink-0">
                     03
                   </span>
-                  <div className="flex-1 flex flex-col gap-[10px]">
-                    <h4 className="font-editorial font-black text-[19px] leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
+                  <div className="flex-1 min-w-0 flex flex-col gap-[10px]">
+                    <h4 className="font-editorial font-black text-[17px] sm:text-[19px] leading-[22px] sm:leading-[23px] tracking-[-0.02em] text-[#1C1B18] m-0">
                       Certifications
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -718,15 +781,195 @@ function EditorialSheet({
       </div>
 
       {/* ====================================================== */}
+      {/* PAGE 01 SUBSECTION: ABOUT ME AS A STUDENT              */}
+      {/* ====================================================== */}
+      {pageId === "about" && (
+        <div
+          id={isClone ? undefined : "about-as-a-student"}
+          className={`pt-4 sm:pt-8 pb-8 sm:pb-12 scroll-mt-6 ${ink("paper-ink-d-5")}`}
+        >
+          {/* Editorial Double-Rule Section Divider */}
+          <div className="flex flex-col gap-[5px] mb-7 sm:mb-10">
+            <div className="w-full h-[2px] bg-[#1C1B18]" />
+            <div className="w-full h-px bg-[#B8B0A4]" />
+          </div>
+
+          <div className="flex flex-col lg:flex-row items-stretch gap-7 sm:gap-8 lg:gap-14 xl:gap-20">
+            {/* Left Column: Academic Dossier Folio Card & Coursework Ledger */}
+            <div className="w-full lg:w-[40%] xl:w-[42%] lg:max-w-[580px] lg:shrink-0 flex flex-col gap-[12px]">
+              <div className="w-full flex-1 bg-[#EEE9DE] border border-[#B8B0A4] p-5 sm:p-7 flex flex-col justify-between gap-6">
+                {/* Dossier Header */}
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center justify-between gap-2 font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.08em] uppercase">
+                    <span className="text-[#923D32]">STUDENT DOSSIER</span>
+                    <span className="text-[#504C45]">{studentData.period || "2020 — 2024"}</span>
+                  </div>
+                  <div className="w-full h-px bg-[#B8B0A4]" />
+                </div>
+
+                {/* Institution & Degree Block */}
+                <div className="flex flex-col gap-5">
+                  <div>
+                    <span className="font-editorial-mono text-[10px] sm:text-[11px] tracking-[0.08em] uppercase text-[#504C45] block mb-1">
+                      {studentData.campus || "Manila, Philippines"}
+                    </span>
+                    <h4 className="font-editorial font-black text-[30px] sm:text-[38px] leading-[1.02] tracking-[-0.04em] text-[#1C1B18] m-0">
+                      {studentData.institution || "National University"}
+                    </h4>
+                    <p className="font-editorial-serif italic text-[16px] sm:text-[18px] leading-[1.35] text-[#923D32] mt-1.5 mb-0">
+                      {studentData.degree || "BS in Computer Science"}
+                    </p>
+                  </div>
+
+                  {/* 2x2 Student Metrics Grid */}
+                  <div className="grid grid-cols-2 border-t border-l border-[#B8B0A4]">
+                    {studentStats.map((stat, idx) => (
+                      <div
+                        key={idx}
+                        className="border-r border-b border-[#B8B0A4] bg-[#F5F2EC]/70 px-3.5 py-3 flex flex-col gap-0.5"
+                      >
+                        <span className="font-editorial font-black text-[18px] sm:text-[21px] leading-[1.15] tracking-[-0.03em] text-[#1C1B18]">
+                          {stat.value}
+                        </span>
+                        <span className="font-editorial-mono text-[9.5px] sm:text-[10px] tracking-[0.06em] uppercase text-[#504C45]">
+                          {stat.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Pull Quote */}
+                  <blockquote className="m-0 pl-3.5 border-l-2 border-[#923D32] font-editorial-serif italic text-[15px] sm:text-[16.5px] leading-[1.5] text-[#1C1B18]">
+                    “{studentData.quote || "Coding started in the classroom as problem sets and labs, and quickly became my favorite way to build ideas from scratch."}”
+                  </blockquote>
+                </div>
+
+                {/* Core Coursework Ledger */}
+                <div className="flex flex-col gap-2.5 pt-2 border-t border-[#B8B0A4]">
+                  <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] tracking-[0.08em] uppercase text-[#923D32]">
+                    KEY COURSEWORK &amp; LABS
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {studentCoursework.map((course, idx) => (
+                      <span
+                        key={idx}
+                        className="font-editorial-mono text-[10px] sm:text-[10.5px] leading-[15px] tracking-[0.02em] px-2.5 py-1 bg-[#F5F2EC] border border-[#B8B0A4] text-[#1C1B18]"
+                      >
+                        {course}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Figure Caption */}
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
+                  FIG. 01B  /  ACADEMIC PROFILE
+                </span>
+                <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.05em] text-[#923D32] uppercase">
+                  {studentData.endnote_left || "STUDENT RECORD  /  NU MANILA"}
+                </span>
+              </div>
+            </div>
+
+            {/* Right Column: Narrative & Numbered Student Journey Notes */}
+            <div className="flex-1 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-[11px]">
+                  <span className="inline-block w-[21px] h-px bg-[#923D32]" />
+                  <span className="font-editorial-mono font-medium text-[11px] sm:text-[12px] leading-[17px] tracking-[0.09em] text-[#923D32] uppercase">
+                    {studentData.marker || "CHAPTER 01.B  /  ACADEMIC YEARS"}
+                  </span>
+                </div>
+
+                <div className="pt-[10px] sm:pt-[14px] pb-[12px] sm:pb-[16px]">
+                  <h3 className="font-editorial font-black text-[34px] sm:text-[54px] lg:text-[64px] leading-[1.05] tracking-[-0.045em] text-[#1C1B18] m-0">
+                    {studentData.title || "About me as a student"}
+                  </h3>
+                </div>
+
+                <p className="font-editorial-serif font-normal text-[17.5px] sm:text-[23px] leading-[1.34] sm:leading-[1.3] tracking-[-0.015em] text-[#1C1B18] m-0">
+                  {studentData.lead ||
+                    "Four years of Computer Science at National University turned raw curiosity into engineering discipline—and shaped how I think, study, and build today."}
+                </p>
+
+                {/* Numbered Editorial Notes */}
+                <div className="pt-[20px] sm:pt-[24px] flex flex-col">
+                  {studentHighlights.map((item, idx) => (
+                    <div
+                      key={item.num || idx}
+                      className={`border-t border-[#B8B0A4] ${
+                        idx === studentHighlights.length - 1 ? "border-b" : ""
+                      } py-[14px] flex items-start gap-3 sm:gap-[16px]`}
+                    >
+                      <span className="font-editorial-mono font-medium text-[11px] leading-[24px] tracking-[0.06em] text-[#923D32] w-[20px] sm:w-[24px] shrink-0">
+                        {item.num || String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <div className="flex-1 min-w-0 flex flex-col gap-[4px]">
+                        <div className="flex items-baseline justify-between gap-2 flex-wrap">
+                          <h4 className="font-editorial font-black text-[17px] sm:text-[19px] leading-[22px] sm:leading-[24px] tracking-[-0.02em] text-[#1C1B18] m-0">
+                            {item.title}
+                          </h4>
+                          {item.tag && (
+                            <span className="font-editorial-mono text-[10px] tracking-[0.06em] text-[#923D32] uppercase">
+                              {item.tag}
+                            </span>
+                          )}
+                        </div>
+                        <p className="font-editorial-serif font-normal text-[15px] sm:text-[16px] leading-[1.52] text-[#504C45] m-0">
+                          {item.body}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+                {/* Footer Links to Tear Over to Credentials / Certifications */}
+              <div className="pt-[18px] sm:pt-[22px] flex items-center justify-between gap-3 flex-wrap">
+                <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.06em] text-[#504C45] uppercase">
+                  {studentData.endnote_right || "NU LIPA • CODECS • MANDATE402"}
+                </span>
+                {!isClone && (
+                  <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => onSelectPage("credentials")}
+                      className="inline-flex items-center gap-1 font-editorial-mono font-medium text-[10.5px] sm:text-[11px] tracking-[0.06em] uppercase text-[#923D32] hover:text-[#1C1B18] bg-transparent border-none p-0 cursor-pointer transition"
+                    >
+                      <span>03 Credentials</span>
+                      <span>↗</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onSelectPage("certifications")}
+                      className="inline-flex items-center gap-1 font-editorial-mono font-medium text-[10.5px] sm:text-[11px] tracking-[0.06em] uppercase text-[#923D32] hover:text-[#1C1B18] bg-transparent border-none p-0 cursor-pointer transition"
+                    >
+                      <span>04 Certifications</span>
+                      <span>↗</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Student Journey Photo Album (CODECS Rep -> Mandate402 Win -> Team Stage) */}
+          <StudentJourneyAlbum album={studentData.album} isClone={isClone} />
+        </div>
+      )}
+
+      {/* ====================================================== */}
       {/* PORTFOLIO COLOPHON FOOTER                              */}
       {/* ====================================================== */}
       <div className={`flex flex-col gap-[12px] pt-2 ${ink("paper-ink-d-5")}`}>
         <div className="w-full h-px bg-[#1C1B18]" />
-        <div className="flex items-center justify-between gap-2">
-          <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
+        <div className="flex items-center justify-between gap-x-3 gap-y-1 flex-wrap">
+          <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
             PERSONAL PORTFOLIO
           </span>
-          <span className="font-editorial-mono font-medium text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
+          <span className="font-editorial-mono font-medium text-[10px] sm:text-[11px] leading-[16px] tracking-[0.07em] text-[#504C45] uppercase">
             {currentTab.colophon}
           </span>
         </div>
@@ -798,8 +1041,8 @@ export default function EditorialAboutSection({ portfolio }) {
       },
       {
         root: null,
-        rootMargin: "0px 0px -6% 0px",
-        threshold: 0.08,
+        rootMargin: "0px 0px -24px 0px",
+        threshold: 0.01,
       }
     );
 
@@ -843,6 +1086,13 @@ export default function EditorialAboutSection({ portfolio }) {
 
     if (entranceTimerRef.current) clearTimeout(entranceTimerRef.current);
     setEntrancePhase("settled");
+
+    if (sectionRef.current) {
+      const rect = sectionRef.current.getBoundingClientRect();
+      if (rect.top < -80) {
+        sectionRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
 
     const prefersReducedMotion =
       typeof window !== "undefined" &&
